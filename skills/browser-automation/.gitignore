@@ -1,0 +1,7 @@
+__pycache__/
+.playwright-cli/
+playwright-report/
+test-results/
+microsoft-playwright/
+*.bak
+*.tmp

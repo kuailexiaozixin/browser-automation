@@ -1,0 +1,53 @@
+# 静态内容读取：不开浏览器的成本分流做法
+
+## 判据（why，工具无关）
+
+目标如果是**静态内容**（本地 HTML、纯文本/JSON、data URL、源码文件、无需渲染即可回答的问题），开浏览器是浪费——启动、CDP 连接、渲染每一步都有成本。判据是**能不开就不开**，只有需要 JS 渲染、真实交互、登录态、网络行为或视觉验证时才进浏览器场景。
+
+**分层选型（成本从低到高）**：
+
+1. **本地文件**：直接读文件，零依赖——Python `open()` / Node `fs.readFileSync` / shell `cat`；
+2. **远端静态 URL**：按运行时可用性选 HTTP 客户端（见下）；
+3. **AI 友好的正文提取**：需要把网页转成干净 Markdown 时，用 Jina Reader（目标 URL 前缀 `https://r.jina.ai/`）；
+4. 以上都不够（JS 渲染/登录态/交互）才开浏览器。
+
+**HTTP 客户端选择**（本技能零依赖优先）：
+
+- **urllib（Python 标准库，零依赖）**：`urllib.request.urlopen(url).read()`——无需安装，任何 Python 环境可用，作为默认；
+- **node fetch（Node 18+ 内置，零依赖）**：`fetch(url).then(r => r.text())`——Node 环境默认；
+- **curl / PowerShell Invoke-WebRequest（系统内置）**：命令行快速抓取，Windows 自带；
+- **requests / httpx / httpx2 / axios**：第三方库，需安装，仅在上述内置方式不够（HTTP/2、连接池、SSE、超时默认值等）时按需选用——本技能不预装、不依赖它们。
+
+**httpx 与 httpx2 的选择**：`httpx2` 是 Pydantic 于 2026 从 httpx 0.28.1 fork 的活跃维护版本（API 兼容、HTTP/2、SSE/WebSocket 内置、Python 3.11+）；旧 `httpx` 近期活动有限。两者 API 相同、可共存。**若确需第三方 HTTP 库，选 httpx2**（活跃维护优先），但仍以标准库 urllib / node fetch 为零依赖默认。
+
+## 工具做法（how，命令形态）
+
+```
+# 1) 本地文件（零依赖）
+python -c "print(open('page.html', encoding='utf-8').read())"
+node -e "console.log(require('fs').readFileSync('page.html','utf8'))"
+
+# 2) 远端静态 URL —— urllib（Python 标准库，零依赖，默认）
+python -c "import urllib.request; print(urllib.request.urlopen(url, timeout=10).read().decode('utf-8','replace'))"
+
+# 2b) node fetch（Node 18+ 内置，零依赖）
+node -e "fetch(url).then(r=>r.text()).then(console.log)"
+
+# 2c) curl / PowerShell（系统命令）
+curl -sL <url>
+powershell -NoProfile -Command "(Invoke-WebRequest -Uri <url>).Content"
+
+# 3) 需要更强能力时才用第三方库（需安装，非默认）
+# pip install httpx2  ->  import httpx2; httpx2.get(url).text
+# pip install requests ->  import requests; requests.get(url).text
+# npm install axios    ->  axios.get(url)
+
+# 4) AI 友好正文提取（Jina Reader，把网页转 Markdown）
+curl -sL "https://r.jina.ai/<目标URL>"
+```
+
+**判据补充**：Jina Reader 依赖外部服务、返回内容由服务方处理——**不把它的输出当成权威原文**，关键事实回原页核对；凭证页/内网页不走第三方 Reader。
+
+## 来源标注
+
+判据来自"成本分流、能不开浏览器就不开"的原则与 HTTP 客户端的分层选型，工具无关；urllib / node fetch / curl / PowerShell 均为语言运行时自带或系统内置命令，可读远端静态页；httpx2 / requests / axios 为第三方库、需安装，仅在内置方式不足时按需选用。命令参数以各工具实时帮助为准。

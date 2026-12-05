@@ -1,0 +1,21 @@
+- boss-zhipin-reference.md — BOSS直聘：接口状态波动，同日 code 37/code 0；薪资可能为空，聊天跳登录页
+- bilibili-reference.md — B站：公开页与搜索仍可用；登录检测与收藏控件选择器已漂移
+- ctrip-guidance.md — 携程：六参数直连本轮可读但价格为空；首页完整参数路径仍匿名可用
+- feishu-guidance.md — 飞书：根站可达，docx 跳扫码登录；需具体文档链接与登录态复验
+- github-reference.md — GitHub：仓库页/README 可读；匿名 API 403 限流，用 playwright-cli/CDP 页面内取数
+- wehotel-reference.md — 锦江 WeHotel：2026-12-04 复核通过，参数大小写与链接去重有效
+- weread-guidance.md — 微信读书：新书榜公开可读；登录检测需加正文文本兜底，阅读流程未验证
+- xiaohongshu-guidance.md — 小红书：游客态搜索被重定向到 explore；排序与 token 路径待登录态复验
+- xueqiu-reference.md — 雪球：行情/搜索/热帖/热股端点复核可用；401 或 400016 需登录
+- chinatax-reference.md — 国家税务总局 search5：pageNum 从 0 起卡 10 行，searchResultAll.searchTotal 取数，清单走 getFileListByCodeId
+- npc-flk-reference.md — 国家法规库：POST list，total 随分页换值、分类只认叶节点、enumData 为树
+- ctaxnews-reference.md — 中国税网：Search.do 键 start/foundNum/article，数字报扫 period.xml 版面
+- sogou-reference.md — 搜狗：m.sogou.com 数据岛取数、.vrwrap 失效、串行短等；岛上时间不作发布日
+- shui5-reference.md — 税屋：无凭据挑战页/放行态直读；站内检索与搜狗通道排序不同非备份
+- wechat-reference.md — 公众号元宝：POST next-page 顶层 cards，须 weixin_vertical + x-original-uri；直链只认 mp.weixin.qq.com
+- bbs-reference.md — 陈版主：auditdog 匿名 REST，须同域 fetch，限流 30/min、days 上限 3
+- maodocs-reference.md — MaoDocs：静态站匿名可读，须间隔单发；total 为返回数非命中总数
+- szse-reference.md — 深交所：lawrules 落地页 SSR 入口；业务规则走表单体 POST、日期 epoch 毫秒
+- rmfyalk-reference.md — 人民法院案例库：首页 5661 篇可读；猜测端点 502 未接入匿名检索
+- wenshu-reference.md — 裁判文书网：首页可读（总量约 1.7 亿）；检索前端加密未接入
+- tax-preference-reference.md — 减免税代码目录：n810346 栏目页 xlsx 直链，定级以目录文件为准

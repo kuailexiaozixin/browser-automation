@@ -1,0 +1,326 @@
+{
+  "schema": "browser-automation/subskills@4",
+  "layout": "subskills/<包名>/<技能名>/；当包名与技能名相同时压平为 subskills/<技能名>/，避免同名套娃。包归属见 entries[].source。",
+  "note": "两类来源，权威物不同但字节都不经本技能改写：npm 源逐字节来自安装包内的 skills/（绑的是我正在调用的那个包版本，不是 GitHub 仓库），git-vendor 源逐字节来自 entries[].origin 钉死的那一枚 commit（不是仓库 main 分支）。因此这里的版本必须与 detect 报告的工具版本 / pin 一致；刷新命令：node scripts/pw.mjs subskills sync（由 update / 定期自检调用；vendor 源需先带外取证该 commit 的字节，镜像层自身不联网、不起子进程）。",
+  "sources": {
+    "playwright-cli": {
+      "kind": "npm",
+      "package": "@playwright/cli",
+      "version": "0.1.25",
+      "where": "npm-global",
+      "origin": "npm:@playwright/cli@0.1.25"
+    },
+    "chrome-devtools-mcp": {
+      "kind": "npm",
+      "package": "chrome-devtools-mcp",
+      "version": "1.15.0",
+      "where": "npx-cache",
+      "origin": "npm:chrome-devtools-mcp@1.15.0"
+    },
+    "cuawright-web": {
+      "kind": "git-vendor",
+      "package": null,
+      "version": "git-35dbcf389ce2",
+      "where": "git-vendor-pin",
+      "origin": "git:https://github.com/microsoft/CUAWright@35dbcf389ce2d9a77eb22f539c79a1274ea53559"
+    }
+  },
+  "entries": [
+    {
+      "dest": "chrome-devtools-mcp/a11y-debugging",
+      "name": "a11y-debugging",
+      "source": "chrome-devtools-mcp",
+      "kind": "npm",
+      "package": "chrome-devtools-mcp",
+      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "packageVersion": "1.15.0",
+      "where": "npx-cache",
+      "files": [
+        {
+          "path": "references/a11y-snippets.md",
+          "bytes": 2713,
+          "sha256": "c793baf7309dbc18a8b74974cab3ca8eea8ccd496345453e29c34b5ffd58c552"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 6042,
+          "sha256": "d76ec0cb5875c1a40d3268a1a53cc92ed701f151e850bdd7167e98da4bd476f0"
+        }
+      ]
+    },
+    {
+      "dest": "chrome-devtools-mcp/chrome-devtools",
+      "name": "chrome-devtools",
+      "source": "chrome-devtools-mcp",
+      "kind": "npm",
+      "package": "chrome-devtools-mcp",
+      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "packageVersion": "1.15.0",
+      "where": "npx-cache",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 4709,
+          "sha256": "2d69c442b3ecf49838c66a89cd3efb1eff7d5fa4b3827a3e1f68ac5863b0f563"
+        }
+      ]
+    },
+    {
+      "dest": "chrome-devtools-mcp/chrome-devtools-cli",
+      "name": "chrome-devtools-cli",
+      "source": "chrome-devtools-mcp",
+      "kind": "npm",
+      "package": "chrome-devtools-mcp",
+      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "packageVersion": "1.15.0",
+      "where": "npx-cache",
+      "files": [
+        {
+          "path": "references/debugging-and-network.md",
+          "bytes": 4930,
+          "sha256": "e24399942fdb3cdfa65e4e28e48090c4f581310a23c96fc3eccd050cc2aba130"
+        },
+        {
+          "path": "references/emulation-extensions-and-pwa.md",
+          "bytes": 2640,
+          "sha256": "55cbea921dce4191cc79399d37c3fa643b61fa3c62d1d33a6df7a39825eae305"
+        },
+        {
+          "path": "references/installation.md",
+          "bytes": 879,
+          "sha256": "1cb9cce662bba6d783afe0ecf8e9646bc7be088f3cea08a0af76cc78b819e9c3"
+        },
+        {
+          "path": "references/performance-and-memory.md",
+          "bytes": 2105,
+          "sha256": "d7180719a272aea60fbaa878d20ebbee884794b192946fef1198010a49f69189"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 2780,
+          "sha256": "10a916a6fafafafd3ac923edaa0a2ccc3ec664d9e428a8bdf965efba44efe500"
+        }
+      ]
+    },
+    {
+      "dest": "chrome-devtools-mcp/cookie-debugging",
+      "name": "cookie-debugging",
+      "source": "chrome-devtools-mcp",
+      "kind": "npm",
+      "package": "chrome-devtools-mcp",
+      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "packageVersion": "1.15.0",
+      "where": "npx-cache",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 10426,
+          "sha256": "05feb754afdf6d03ddde342869fc4e90e631d1b77faee87eaacad90c66237dea"
+        }
+      ]
+    },
+    {
+      "dest": "chrome-devtools-mcp/debug-optimize-lcp",
+      "name": "debug-optimize-lcp",
+      "source": "chrome-devtools-mcp",
+      "kind": "npm",
+      "package": "chrome-devtools-mcp",
+      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "packageVersion": "1.15.0",
+      "where": "npx-cache",
+      "files": [
+        {
+          "path": "references/elements-and-size.md",
+          "bytes": 1326,
+          "sha256": "a99e9e5f93ad2e5b5b65e84abd2bb220e0560be66cc87059361f1d5f7ef2aed7"
+        },
+        {
+          "path": "references/lcp-breakdown.md",
+          "bytes": 2525,
+          "sha256": "fe588c4e75ee90d512a01c49cd21bfefc545673cd4571c2418d9ac673f1e9791"
+        },
+        {
+          "path": "references/lcp-snippets.md",
+          "bytes": 2625,
+          "sha256": "6a57d7587c20412022a1854455cc79b06a4cfe430c365dcfaf11a059ee3d725d"
+        },
+        {
+          "path": "references/optimization-strategies.md",
+          "bytes": 2154,
+          "sha256": "786691daf6216f1aacb0e2bafdc08ef8450067a392ab26814337ac9837c048c1"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 6608,
+          "sha256": "d6486b728d7c891ed67280d05880dc396499242b02f3041d9e62c8e83c1ba5f3"
+        }
+      ]
+    },
+    {
+      "dest": "chrome-devtools-mcp/inspect-in-devtools",
+      "name": "inspect-in-devtools",
+      "source": "chrome-devtools-mcp",
+      "kind": "npm",
+      "package": "chrome-devtools-mcp",
+      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "packageVersion": "1.15.0",
+      "where": "npx-cache",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 9221,
+          "sha256": "028ca805f2ffda108b3f122dfe4c8419fd5cc6496c54fd79aefd766c9511a319"
+        }
+      ]
+    },
+    {
+      "dest": "chrome-devtools-mcp/memory-leak-debugging",
+      "name": "memory-leak-debugging",
+      "source": "chrome-devtools-mcp",
+      "kind": "npm",
+      "package": "chrome-devtools-mcp",
+      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "packageVersion": "1.15.0",
+      "where": "npx-cache",
+      "files": [
+        {
+          "path": "references/common-leaks.md",
+          "bytes": 1813,
+          "sha256": "721c6e8abb9e15041fdb5fbdd184cc21a3126500ae03f7635bf284c4850a1289"
+        },
+        {
+          "path": "SKILL.md",
+          "bytes": 4348,
+          "sha256": "0d444b1293489bb4d0c86d1c16cd44c7107ecf6451e3ea8fd92a2cfb7d1ff141"
+        }
+      ]
+    },
+    {
+      "dest": "chrome-devtools-mcp/troubleshooting",
+      "name": "troubleshooting",
+      "source": "chrome-devtools-mcp",
+      "kind": "npm",
+      "package": "chrome-devtools-mcp",
+      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "packageVersion": "1.15.0",
+      "where": "npx-cache",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 6876,
+          "sha256": "9cea7537c3211158563a7f3329e009eb46e8beacc90d4c9366bbfca15ed47ff0"
+        }
+      ]
+    },
+    {
+      "dest": "cuawright-web",
+      "name": "cuawright-web",
+      "source": "cuawright-web",
+      "kind": "git-vendor",
+      "package": null,
+      "origin": "git:https://github.com/microsoft/CUAWright@35dbcf389ce2d9a77eb22f539c79a1274ea53559",
+      "packageVersion": "git-35dbcf389ce2",
+      "where": "git-vendor-pin",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 8014,
+          "sha256": "ee012d70f5f468da3aa28777aca03090918e06188261e6343f63156852e47745"
+        },
+        {
+          "path": "commands/craft.md",
+          "bytes": 2850,
+          "sha256": "9ed8b14b3ed26194eb1f9653c417385d70d9a16459e2471090077ea530b744d0"
+        },
+        {
+          "path": "commands/run.md",
+          "bytes": 1366,
+          "sha256": "b9e7a725b1b697bc238baf9befe2a4afcc8630ade800d85fffd9036dc33d3e5f"
+        },
+        {
+          "path": "reference/cli_tool_mode.md",
+          "bytes": 7356,
+          "sha256": "22d5554399a141a8ebf5151ca1a46d3958ac05b792aff94c5e0ab750bc1b8e4c"
+        },
+        {
+          "path": "reference/playwright_patterns.md",
+          "bytes": 6524,
+          "sha256": "9f493300cd1b386eca5bca0b3344b1299a18fa156c77bb0d3a6f233cdfa716bb"
+        },
+        {
+          "path": "reference/workflow.md",
+          "bytes": 4155,
+          "sha256": "759f6c9a55e54b0b0c42c60b106e2d93ec072f5857667732d778fb7062a70572"
+        }
+      ]
+    },
+    {
+      "dest": "playwright-cli",
+      "name": "playwright-cli",
+      "source": "playwright-cli",
+      "kind": "npm",
+      "package": "@playwright/cli",
+      "origin": "npm:@playwright/cli@0.1.25",
+      "packageVersion": "0.1.25",
+      "where": "npm-global",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 16122,
+          "sha256": "6f74954cab2b1d231f6c060917efb799ff535a0a63934b99c56e5379c79e6464"
+        },
+        {
+          "path": "references/element-attributes.md",
+          "bytes": 665,
+          "sha256": "bf19aa4671e0a50a0fefa9c790f39124e803060eefe395042b723c29fcb7faa2"
+        },
+        {
+          "path": "references/playwright-tests.md",
+          "bytes": 1690,
+          "sha256": "c5b0719fef2cfdff50bd744051b2f9afc119775db4b48e9b2882c1cf3886797c"
+        },
+        {
+          "path": "references/pr-attachments.md",
+          "bytes": 2830,
+          "sha256": "087c20d7359a7c13b6454c3f80dfe9c6f9323020f95a95f562107347af7e7be6"
+        },
+        {
+          "path": "references/request-mocking.md",
+          "bytes": 2182,
+          "sha256": "54e801c9663fc2b6d68ceb058cb1c360724c2499f42acc7852a68e83e5b5f37c"
+        },
+        {
+          "path": "references/running-code.md",
+          "bytes": 5968,
+          "sha256": "eac97e0b77e723f8b1d7b64f276f92efa72f74453f45a805352d27ea1853a495"
+        },
+        {
+          "path": "references/session-management.md",
+          "bytes": 7698,
+          "sha256": "ed0879524389ecdffa300756f1c9b3bebae332a30eee7349200caa9fbcc8f467"
+        },
+        {
+          "path": "references/storage-state.md",
+          "bytes": 5318,
+          "sha256": "71e90f774b5a7d61367f2336940f30be7c5693d43197b63d1154634b99ae5045"
+        },
+        {
+          "path": "references/test-generation.md",
+          "bytes": 16072,
+          "sha256": "7bb5c3c95f2009ee25dbcc21404b16f08adef227c28174ed2738df8fda51b8f1"
+        },
+        {
+          "path": "references/tracing.md",
+          "bytes": 3608,
+          "sha256": "4e397e16e6bd92d8696cb815c4ee6dc4ce0be1da9e760e261a9c30b44c7857c7"
+        },
+        {
+          "path": "references/video-recording.md",
+          "bytes": 9388,
+          "sha256": "8ee233e785aab6326cc5b5605c660dabe4087328b2fb716f5e83f9d50d39ccb1"
+        }
+      ]
+    }
+  ],
+  "syncedAt": "2026-12-03T08:42:01.818108Z"
+}
