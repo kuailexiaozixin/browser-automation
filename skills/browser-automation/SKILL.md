@@ -1,9 +1,7 @@
-***
-
+---
 name: browser-automation
 description: 浏览器自动化操作、Web自动化测试、爬虫和逆向。
-
-***
+---
 
 # browser-automation
 
