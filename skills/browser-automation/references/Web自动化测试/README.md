@@ -29,6 +29,8 @@
 
 **evidence / verification**：[debugging-and-repro](evidence/debugging-and-repro.md) 调试复现 · [recording-evidence](evidence/recording-evidence.md) 录制证据 · [modern-web-verification](verification/modern-web-verification.md) 前端改动验证 · [qa-signoff-loop](verification/qa-signoff-loop.md) QA 门禁 · [coverage-rubric](verification/coverage-rubric.md) 覆盖度契约 · [webmcp-tools](verification/webmcp-tools.md) WebMCP
 
+**frameworks（框架专项，目标项目确为该框架时取用）**：[react](frameworks/react.md) React 测 DOM 不测 store · [vue](frameworks/vue.md) Vue `fill`/`check`/`selectOption` 即标准事件 · [angular](frameworks/angular.md) Angular 避开 `_ngcontent`/Material 用 role 定位。框架篇判据仍受 core/quality 通用判据约束，框架特定操作以目标项目为验证上下文（详见 [frameworks/README.md](frameworks/README.md)）。
+
 命令形态以工具实时帮助为准；具体值（端口/选择器/阈值/路径）一律现读、不写死。
 
 ## 来源标注
