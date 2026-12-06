@@ -6,7 +6,7 @@
 .DESCRIPTION
     This is the automated replacement for "install from the browser extension store".
     Steps performed:
-      1. Locate the bundled extension source at microsoft-playwright/packages/extension.
+      1. Locate the bundled extension source at playwright-extension/.
       2. If dist/manifest.json is missing, build it locally (npm + vite). Needs network once.
       3. Verify the built manifest contains the "key" field (which pins the extension ID
          to mmlmfjhmonkocbjadbfplnigmagldckm, identical to the store build).
@@ -51,8 +51,9 @@ function Write-Err    { param([string]$m) Write-Host "[Install] $m" -ForegroundC
 
 # ---- Resolve paths -------------------------------------------------------
 $scriptDir = $PSScriptRoot
-# 脚本在 scripts/core 下, 技能根为上两级(scripts 的上级); 多级兜底: 若两级下无
-# microsoft-playwright 则取一级上的 scripts 同名目录(历史布局兼容)。
+# 脚本在 scripts/core 下, 技能根为上两级(scripts 的上级); 扩展源码根目录直放
+# playwright-extension/ (扁平布局), 多级兜底: 若两级下无 playwright-extension
+# 则取一级上的 scripts 同名目录(历史布局兼容)。
 # 注: $PSScriptRoot 在 -File 直调时可信, 但经 run.py 以 -File 转发时仍以脚本
 # 文件位置为准。不要按段落拆分再 Combine: 盘符冒号与含空格路径段会被切碎
 # (实测拼出 "D: Qoder WorkSpace ...")。直接用 Split-Path -Parent 上跳。
@@ -61,10 +62,15 @@ if ($scriptDir) {
     $skillRoot = Split-Path -Parent (Split-Path -Parent $scriptDir)
     if (-not $skillRoot) { $skillRoot = $scriptDir }
 }
-$extSrcDir = Join-Path $skillRoot 'microsoft-playwright\packages\extension'
+$extSrcDir = Join-Path $skillRoot 'playwright-extension'
+if (-not (Test-Path $extSrcDir)) {
+    # 历史布局兼容: 旧 microsoft-playwright/packages/extension (改名收口前)
+    $legacySrc = Join-Path $skillRoot 'microsoft-playwright\packages\extension'
+    if (Test-Path $legacySrc) { $extSrcDir = $legacySrc }
+}
 if (-not (Test-Path $extSrcDir)) {
     $altRoot = Split-Path -Parent $scriptDir
-    $altSrc = Join-Path $altRoot 'microsoft-playwright\packages\extension'
+    $altSrc = Join-Path $altRoot 'playwright-extension'
     if (Test-Path $altSrc) { $extSrcDir = $altSrc }
 }
 $distDir   = Join-Path $extSrcDir 'dist'

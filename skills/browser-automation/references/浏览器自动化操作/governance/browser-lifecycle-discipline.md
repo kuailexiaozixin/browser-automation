@@ -34,7 +34,7 @@ playwright-mcp --extension --executable-path <Edge可执行文件路径> --user-
 * 扩展模式连接的是用户正在用的那个浏览器，天然满足"不新起、不关闭"。
 * **连接通道不限于 CLI/MCP**：连到用户浏览器的本质有两条——扩展通道（上面 CLI/MCP 的 `--extension`）与 CDP 通道（下面 `DevToolsActivePort` + `ws://`）。后者不依赖官方 CLI/MCP：运行时原生 WebSocket（Node 全局 `WebSocket`、Python `websocket-client`）按协议握手即可发 CDP 命令，Playwright 的 `connectOverCDP(wsUrl)` 也可附着。判据：**扩展通道用于复用登录态与真实指纹；CDP 通道用于协议级读写与诊断；两者都连已运行实例，都不关闭浏览器**。用原生 WebSocket 直连时须遵守两条协议纪律——握手不带 Origin 头（否则浏览器返回 403）、客户端帧必须 masked；端点 URL 一律从 `DevToolsActivePort` 现读，UUID 每次启动都变，不得硬编码。
 
-**扩展未安装怎么办**：检测到未装时，提示用户到官方扩展商店安装并配置 token——扩展的实际安装涉及浏览器原生手势与系统权限，由用户完成；本技能负责检测状态、给出准确的安装页与步骤。商店不可得时（企业策略/区域受限），可用上游源码构建后以 `--load-extension` 注册进日常 Edge profile：脚本在 `scripts/core/install-playwright-extension.ps1`（从上游 `microsoft/playwright` 的 `packages/extension` 构建 dist 并核对 manifest `key` 钉住 ID `mmlmfjhmonkocbjadbfplnigmagldckm`）；构建需上游源码树与一次网络，注册那一次启动是否允许属用户决定，不自动执行。
+**扩展未安装怎么办**：检测到未装时，提示用户到官方扩展商店安装并配置 token——扩展的实际安装涉及浏览器原生手势与系统权限，由用户完成；本技能负责检测状态、给出准确的安装页与步骤。商店不可得时（企业策略/区域受限），可用上游源码构建后以 `--load-extension` 注册进日常 Edge profile：脚本在 `scripts/core/install-playwright-extension.ps1`（从根目录 `playwright-extension/` 构建 dist 并核对 manifest `key` 钉住 ID `mmlmfjhmonkocbjadbfplnigmagldckm`）；构建需上游源码树与一次网络，注册那一次启动是否允许属用户决定，不自动执行。
 
 **2）扩展未装/连接失败 → 回退 CDP（连到已运行浏览器）**：
 

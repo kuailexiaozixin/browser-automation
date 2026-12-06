@@ -25,8 +25,8 @@ ROOT = HERE.parent.parent                        # 技能根（browser-automatio
 SKILL = ROOT / "SKILL.md"
 RUNPY = ROOT / "scripts" / "run.py"
 INSTALL = ROOT / "scripts" / "core" / "install-playwright-extension.ps1"
-BUILD = ROOT / "microsoft-playwright" / "packages" / "extension" / "build.mjs"
-DIST_MANIFEST = ROOT / "microsoft-playwright" / "packages" / "extension" / "dist" / "manifest.json"
+BUILD = ROOT / "playwright-extension" / "build.mjs"
+DIST_MANIFEST = ROOT / "playwright-extension" / "dist" / "manifest.json"
 EXT_ID = "mmlmfjhmonkocbjadbfplnigmagldckm"
 
 results = []  # (id, desc, ok, detail)
@@ -131,7 +131,7 @@ except Exception as e:
     check("S3.2", "install -CheckOnly 可跑", False, repr(e))
 
 # ---- S4 构建链可复现 ------------------------------------------------------
-# microsoft-playwright/ 是本机上游源码树（构建产物），不进发布树：
+# playwright-extension/ 是本机上游源码树（构建产物），不进发布树：
 # 无源码树时发布树克隆跑 self-check 只记 SKIP，不记 FAIL。
 _HAS_BUILD = BUILD.is_file() and DIST_MANIFEST.is_file()
 if _HAS_BUILD:
@@ -146,7 +146,7 @@ if _HAS_BUILD:
     check("S4.4", "build.mjs 含 esbuild 绕法（esbuild:false）", "esbuild: false" in bld or "esbuild:false" in bld)
     check("S4.5", "build.mjs 走 TypeScript 编译器 API", "transpileModule" in bld)
 else:
-    print("[SKIP] S4 构建链: microsoft-playwright 源码树不在位（发布树克隆），跳过 build.mjs/dist 五门")
+    print("[SKIP] S4 构建链: playwright-extension 源码树不在位（发布树克隆），跳过 build.mjs/dist 五门")
 
 # ---- S5 几何纯函数离线可验证（human-move gen_path 纯函数不碰浏览器）--------
 HUMAN_MOVE = ROOT / "scripts" / "extract" / "human-move.py"
