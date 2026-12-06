@@ -13,7 +13,7 @@
 
 ## 逐篇速查
 
-**interaction（元素级交互）**：[dialogs](interaction/dialogs.md) 对话框 · [screenshots](interaction/screenshots.md) 截图 · [iframes-and-shadow-dom](interaction/iframes-and-shadow-dom.md) iframe/影子 DOM · [dropdowns](interaction/dropdowns.md) 下拉 · [drag-and-upload](interaction/drag-and-upload.md) 拖放上传 · [downloads](interaction/downloads.md) 下载 · [scroll-and-viewport](interaction/scroll-and-viewport.md) 滚动视口 · [pdf](interaction/pdf.md) 页面转 PDF
+**interaction（元素级交互）**：[dialogs](interaction/dialogs.md) 对话框 · [screenshots](interaction/screenshots.md) 截图 · [iframes-and-shadow-dom](interaction/iframes-and-shadow-dom.md) iframe/影子 DOM · [dropdowns](interaction/dropdowns.md) 下拉 · [drag-and-upload](interaction/drag-and-upload.md) 拖放上传 · [downloads](interaction/downloads.md) 下载 · [scroll-and-viewport](interaction/scroll-and-viewport.md) 滚动视口 · [pdf](interaction/pdf.md) 页面转 PDF · [static-content-fetch](interaction/static-content-fetch.md) 静态内容无浏览器读取 · [concurrent-contexts](interaction/concurrent-contexts.md) 并发上下文隔离 · [cpu-profiler](interaction/cpu-profiler.md) JS 性能热点采样 · [challenge-flow](interaction/challenge-flow.md) 挑战流程验证 · [fingerprint-observe](interaction/fingerprint-observe.md) 指纹信号观测 · [input-authenticity](interaction/input-authenticity.md) 真输入 vs 合成事件
 
 **session（会话与身份）**：[session-and-state](session/session-and-state.md) 会话隔离/登录态 · [session-etiquette](session/session-etiquette.md) 连接纪律 · [cooperation](session/cooperation.md) 人机协作 · [observation-and-identity](session/observation-and-identity.md) 观测质量与身份正交
 
