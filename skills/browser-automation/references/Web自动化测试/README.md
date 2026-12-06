@@ -6,13 +6,13 @@
 
 | 子域 | 何时进 | 覆盖 |
 |---|---|---|
-| [core/](core/README.md) | 写测试的基础能力 | 定位/等待/断言/flaky/策略/登录态/配置/fixture/注解/标签/data/POM/项目依赖/setup/API 测试（16 篇） |
-| [runner/](runner/README.md) | 用 Playwright 库或 Test runner 写结构化测试 | core 脚本 / Test runner / 库补位 / Aria 快照 / Agents（5 篇） |
+| [core/](core/README.md) | 写测试的基础能力 | 定位/等待/断言/flaky/策略/登录态/配置/fixture/注解/标签/data/POM/项目依赖/setup/API 测试 |
+| [runner/](runner/README.md) | 用 Playwright 库或 Test runner 写结构化测试 | core 脚本 / Test runner / 库补位 / Aria 快照 / Agents |
 | [infrastructure/](infrastructure/README.md) | 本地可实跑的测试工程能力 | 分片/报告/覆盖率/性能/工程结构（5 篇；本技能不执行 CI） |
-| [runtime/](runtime/README.md) | 页面涉及运行时/协议特性 | 实时通信/SW·PWA/时钟/网络（4 篇） |
-| [quality/](quality/README.md) | 从某个质量维度验证 | a11y/视觉/安全/移动/多用户/表单i18n/浏览器 API（7 篇） |
-| [evidence/](evidence/README.md) | 失败排查、复现、录制证据 | 调试复现/录制证据（2 篇） |
-| [verification/](verification/README.md) | 改后验证门禁、覆盖度、WebMCP | 前端改动验证/QA signoff/覆盖度契约/WebMCP（4 篇） |
+| [runtime/](runtime/README.md) | 页面涉及运行时/协议特性 | 实时通信/SW·PWA/时钟/网络 |
+| [quality/](quality/README.md) | 从某个质量维度验证 | a11y/视觉/安全/移动/多用户/表单i18n/浏览器 API |
+| [evidence/](evidence/README.md) | 失败排查、复现、录制证据 | 调试复现/录制证据 |
+| [verification/](verification/README.md) | 改后验证门禁、覆盖度、WebMCP | 前端改动验证/QA signoff/覆盖度契约/WebMCP |
 | [frameworks/](frameworks/README.md) | 针对具体前端框架的测试 | React / Vue / Angular（框架特有操作，按项目上下文取用） |
 
 ## 逐篇速查（subskills 无法覆盖时按需求定位）

@@ -237,6 +237,12 @@ for _f in _fam_files:
 check("S10.1", "vendor 家族 references 跨域 .md 链接全可达（%d 文件扫描）" % len(_fam_files),
       not _fam_broken, "broken=%s" % _fam_broken[:5] if _fam_broken else "")
 
+
+# ---- S12 不写不稳定计数（篇/件/门类自引用数字禁止入文档，正文同步指向清单本体）
+import re as _re12
+_c12 = _re12.findall(r"\d+\s*(?:篇|件工具|件自带工具|门离线门|门全 PASS|门全在)", sk)
+check("S12.1", "SKILL.md 不写篇/件/门类不稳定计数（发现 " + str(len(_c12)) + " 处）", len(_c12) == 0,
+      "SKILL.md 出现 %d 处计数形（%s）；体量指向清单本体，不钉数字" % (len(_c12), ", ".join(_c12[:5])))
 # ---- S11 文档闭包：refs 无孤岛 / 工具全在 toolbox / subskills 全被 SKILL 提名 ----
 # 空洞门教训（S2.7 首版）：判据必须带「扫到多少」的非空断言，否则一个都没扫到也恒 PASS。
 _sk_txt = read_text(ROOT / "SKILL.md")

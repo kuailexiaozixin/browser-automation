@@ -19,7 +19,7 @@
 
 **反向审计组（audit/）**：`generate-manifest` 从前端源码抽出路由/元素/API 线索生成待核对清单；`audit-selectors` 审计选择器是否带稳定属性；`check-coverage` 对照清单与用例文本推断覆盖度（五级）；`analyze-failures` 读 JSON 报告做失败归类与修复计划。四者只读源码/清单/报告、只写报告文件，纯静态分析、不运行测试。详见 `scripts/audit/README.md`。
 
-**技能自检（audit/self-check）**：`self-check` 是技能自身的 38 门离线门，跑一遍即全树结构/文档/闭包核验——S2.7 闭世界核「scripts/<子目录> 脚本 ≡ run.py TOOLS 映射」双向（防草件漏进 shipped、防映射悬空），S11.1/S11.2/S11.3 文档闭包核「references 无孤岛篇 / run.py 每个工具在 toolbox.md 有一行 / subskills/ 每个子技能被 SKILL.md 提名」，S3.4 核 install 脚本的 Edge 定位腿在 CheckOnly 下能命中（注册表 `App Paths\msedge.exe` 优先），S9/S10 核 references 与 vendor 家族跨域 .md 链接全可达。纯离线、不联网、不装东西，`python scripts/run.py self-check` 一行跑完，38 门全 PASS 即技能结构健康。详见 `scripts/audit/README.md`。
+**技能自检（audit/self-check）**：`self-check` 是技能自身的离线自检门，跑一遍即全树结构/文档/闭包核验——S2.7 闭世界核「scripts/<子目录> 脚本 ≡ run.py TOOLS 映射」双向（防草件漏进 shipped、防映射悬空），S11.1/S11.2/S11.3 文档闭包核「references 无孤岛篇 / run.py 每个工具在 toolbox.md 有一行 / subskills/ 每个子技能被 SKILL.md 提名」，S3.4 核 install 脚本的 Edge 定位腿在 CheckOnly 下能命中（注册表 `App Paths\msedge.exe` 优先），S9/S10 核 references 与 vendor 家族跨域 .md 链接全可达。纯离线、不联网、不装东西，`python scripts/run.py self-check` 一行跑完，全部检查 PASS 即技能结构健康。详见 `scripts/audit/README.md`。
 
 **轻量爬虫引擎（extract/crawler）**：`crawler` 把爬虫通用机制（robots 合规、自适应限速、规范化去重、BFS/DFS、深度/域/路径边界、错误分类退避、checkpoint 续爬、字段提取）封装成一条命令；只做 HTTP 静态抓取，需 JS 渲染/登录态的页面交给浏览器工具。详见 `scripts/extract/README.md`。
 
