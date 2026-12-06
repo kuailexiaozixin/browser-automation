@@ -55,7 +55,7 @@ S1_KEYS = {
     "S1.5 扩展 ID 钉死": EXT_ID,
     "S1.6 不走 esbuild 构建铁律": "不走 esbuild 子进程",
     "S1.7 浏览器生命周期铁律（复用现有、绝不误关）": "浏览器生命周期铁律",
-    "S1.8 及时关标签页（固化方法）": "及时关标签页和标签组",
+    "S1.8 及时关标签页纪律段": "自己新开的标签页/标签组必须收尾清干净、用完即关",
 }
 for sid, needle in S1_KEYS.items():
     check(sid, "SKILL 含「" + needle + "」", needle in sk)
