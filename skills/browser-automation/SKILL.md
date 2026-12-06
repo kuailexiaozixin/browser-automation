@@ -1,10 +1,8 @@
-***
-
+---
 name: browser-automation
-description: 浏览器自动化操作、Web自动化测试、爬虫和逆向。
+description: 浏览器自动化操作技能：连接已运行浏览器、执行页面交互、录制 API 请求、清理标签
 license: MIT
-
-***
+---
 
 # browser-automation
 
