@@ -6,7 +6,7 @@
 
 | 组 | 工具（详细用法见该组 README） | 何时用 |
 |---|---|---|
-| `cdp/` | `cdp`、`daemon`、`agent`、`crypto-hook` | 协议级能力（发任意 CDP 命令 / domain 封装 / 事件订阅 / REPL）；多 agent 复用同一登录态浏览器且互不踩踏；只读观察页面调用的加解密函数与参数摘要 |
+| `cdp/` | `cdp`、`daemon`、`agent`、`crypto-hook`、`postflight-cleanup` | 协议级能力（发任意 CDP 命令 / domain 封装 / 事件订阅 / REPL）；多 agent 复用同一登录态浏览器且互不踩踏；只读观察页面调用的加解密函数与参数摘要；任务收尾终检：强制清理残留空组/未分组空白页/非本会话扩展页，复枚举归零才 exit 0（用户页绝不删） |
 | `core/` | `detect` | 任何任务开始前的自动检测（技能第一项唯一入口） |
 | `extract/` | `har-diff`、`table-extract`、`crawler`、`compact-snapshot`、`resolve-snapshot`、`page-markdown`、`annotate`、`if-changed`、`react-renders`、`react-introspect`、`human-move`、`web-vitals`、`webmcp`、`screenshot-diff`、`occlusion` | 对比两次录制找参数；把行数据规范化为 CSV/JSON + coverage 元数据；零依赖轻量爬虫引擎（robots/限速/去重/BFS·DFS/边界/退避/续爬/字段提取）；快照 YAML 转稳定 `@eN` + delta 省 token + `@eN` 解析；已渲染页面转 markdown（官方通道）；截图标注（红框编号+labels.json，官方通道）；跳变单帧判定（DOM 签名非像素差，官方通道）；React 重渲染热点 + Suspense 分类（官方通道，dev 最佳）；React 组件树内省（官方通道，dev 最佳）；拟人曲线鼠标移动（贝塞尔+抖动，逐航点官方通道，`--dry-run` 先看路径）；Web Vitals 五指标页内采集（已打开页注入，官方通道）；WebMCP 工具列举/调用（真实页需 Edge WebMCP 启动参数，载荷已验、待真页）；两帧 PNG 像素差（纯标准库解码，须同尺寸同 scale）；遮挡探测（elementFromPoint 中心点判定，盖住时回遮挡物信息，补官方无遮挡信号）
  |
