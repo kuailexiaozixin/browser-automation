@@ -13,7 +13,7 @@
 | `evidence/` | `evidence-pack`、`debug-capture` | 把证据按步骤打包成报告；把调试证据链编排成一条命令 |
 | `scaffold/` | `pw-scaffold`、`site-note`、`site-forge`、`with-server` | 生成测试项目骨架 / 站点手册模板与骨架 / 管理被测服务器生命周期 |
 | `security/` | `approval-token` | 敏感操作的一次性审批令牌（决策四态、防重放） |
-| `audit/` | `generate-manifest`、`audit-selectors`、`check-coverage`、`analyze-failures`、`self-check` | 反向审计已有测试资产：从源码生成清单、选择器稳定性审计、覆盖度检查、失败归类与修复计划；技能自身 38 门自检（结构闭包 S2.7 双向核脚本↔映射、文档闭包 S11.1-3 核孤岛篇/工具文档/subskill 提名、S3.4 Edge 定位腿、S9/S10 链接可达） |
+| `audit/` | `generate-manifest`、`audit-selectors`、`check-coverage`、`analyze-failures`、`self-check` | 反向审计已有测试资产：从源码生成清单、选择器稳定性审计、覆盖度检查、失败归类与修复计划；技能自身自检门全集（结构闭包 S2.7 双向核脚本↔映射、文档闭包 S11.1-3 核孤岛篇/工具文档/subskill 提名、S3.4 Edge 定位腿、S9/S10 链接可达；门数见 `python scripts/run.py self-check` 输出，不写死在本文） |
 
 各组 README：`scripts/cdp/README.md`、`scripts/core/README.md`、`scripts/extract/README.md`、`scripts/evidence/README.md`、`scripts/scaffold/README.md`、`scripts/security/README.md`、`scripts/audit/README.md`。能复用官方工具就优先复用，工具箱只补官方缺口。
 
