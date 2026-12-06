@@ -6,7 +6,7 @@
 
 | 子域 | 何时进 | 覆盖 |
 |---|---|---|
-| [core/](core/README.md) | 写测试的基础能力 | 定位/等待/断言/flaky/策略/登录态/配置/fixture/注解/标签/data/POM/项目依赖/setup/API 测试（15 篇） |
+| [core/](core/README.md) | 写测试的基础能力 | 定位/等待/断言/flaky/策略/登录态/配置/fixture/注解/标签/data/POM/项目依赖/setup/API 测试（16 篇） |
 | [runner/](runner/README.md) | 用 Playwright 库或 Test runner 写结构化测试 | core 脚本 / Test runner / 库补位 / Aria 快照 / Agents（5 篇） |
 | [infrastructure/](infrastructure/README.md) | 本地可实跑的测试工程能力 | 分片/报告/覆盖率/性能/工程结构（5 篇；本技能不执行 CI） |
 | [runtime/](runtime/README.md) | 页面涉及运行时/协议特性 | 实时通信/SW·PWA/时钟/网络（4 篇） |
@@ -17,7 +17,7 @@
 
 ## 逐篇速查（subskills 无法覆盖时按需求定位）
 
-**core（基础）**：[locator-and-waiting](core/locator-and-waiting.md) 定位与等待 · [assertions-and-waiting](core/assertions-and-waiting.md) web-first/通用/软断言 · [flaky-triage](core/flaky-triage.md) 不稳定排查 · [test-strategy](core/test-strategy.md) 类型选择与 mock 边界 · [auth-reuse](core/auth-reuse.md) 登录态复用 · [api-testing](core/api-testing.md) 直接测接口 · [configuration](core/configuration.md) 配置 · [fixtures-and-hooks](core/fixtures-and-hooks.md) fixture 与钩子 · [global-setup](core/global-setup.md) 全局设置 · [annotations](core/annotations.md) 注解 · [test-tags](core/test-tags.md) 标签 · [test-data](core/test-data.md) 测试数据 · [page-object-model](core/page-object-model.md) POM · [projects-dependencies](core/projects-dependencies.md) 项目与依赖 · [test-suite-structure](core/test-suite-structure.md) 测试架构
+**core（基础）**：[locator-and-waiting](core/locator-and-waiting.md) 定位与等待 · [assertions-and-waiting](core/assertions-and-waiting.md) web-first/通用/软断言 · [flaky-triage](core/flaky-triage.md) 不稳定排查 · [test-strategy](core/test-strategy.md) 类型选择与 mock 边界 · [auth-reuse](core/auth-reuse.md) 登录态复用 · [api-testing](core/api-testing.md) 直接测接口 · [configuration](core/configuration.md) 配置 · [fixtures-and-hooks](core/fixtures-and-hooks.md) fixture 与钩子 · [global-setup](core/global-setup.md) 全局设置 · [annotations](core/annotations.md) 注解 · [test-tags](core/test-tags.md) 标签 · [test-data](core/test-data.md) 测试数据 · [page-object-model](core/page-object-model.md) POM · [projects-dependencies](core/projects-dependencies.md) 项目与依赖 · [test-suite-structure](core/test-suite-structure.md) 测试架构 · [text-extraction](core/text-extraction.md) 元素文本提取
 
 **runner（脚本与框架）**：[playwright-core-scripting](runner/playwright-core-scripting.md) 库脚本 · [playwright-test-runner](runner/playwright-test-runner.md) 测试套件 · [playwright-agents](runner/playwright-agents.md) 官方三 Agents 生成与维护 · [playwright-library-gaps](runner/playwright-library-gaps.md) 库补 CLI 缺口 · [aria-snapshots](runner/aria-snapshots.md) 结构指纹断言
 
