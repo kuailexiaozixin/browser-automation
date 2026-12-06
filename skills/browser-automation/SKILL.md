@@ -1,8 +1,10 @@
----
+***
+
 name: browser-automation
 description: 浏览器自动化操作、Web自动化测试、爬虫和逆向。
 license: MIT
----
+
+***
 
 # browser-automation
 
@@ -348,3 +350,4 @@ node site-memory/scripts/read-recalled-files.mjs --files "<note1.md,note2.md>"
 按第 2 步判定场景、第 3 步取到的指引执行任务。七件套不覆盖的能力，用**自带工具箱**补位——工具箱不是单独的工作流步骤，只是执行时的取用面，索引与每件工具的何时用、何时不用、边界与落盘面全在 `references/toolbox.md`（含其分组索引与逐件段落），本文只留指针。各件工具经统一入口 `scripts/run.py <工具名> ...` 分发（`run.py help` 列全部工具名），逐件本体落 `scripts/` 各组目录，归属与登记以 toolbox 为准。
 
 调用前先看第 1 步检测结果，确认浏览器调试端点可用；`daemon` 用完执行 `stop`。端口/目标/路径全部运行时传参，工具内不写死。
+
