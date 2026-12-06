@@ -4,6 +4,8 @@
 
 **配置是测试工程的骨架**：`playwright.config.*` 决定测试跑在什么环境、用什么参数、产出什么报告。配置错了，测试再稳也白搭。核心判据：
 
+**为什么配置要分层**：配置项的作用域与失败症状一一对应——测试级 `timeout` 管「整个测试多久算挂」，断言级 `expect.timeout` 管「单个断言等多久」，导航级管「页面跳转多久算超时」。按症状选层，是因为一刀切的大 timeout 会把「断言写错」的慢也一起盖过去，掩盖 flaky；按层设值才能让失败定位到具体层。
+
 - **超时分层**：`timeout`（测试级，默认 30s）、`expect.timeout`（断言级，默认 5s）、`navigationTimeout`（导航级，默认 30s）、`actionTimeout`（动作级，默认 0=无限，建议 10-15s）——按症状选层，不要一刀切。
 - **环境分离**：`baseURL` + 相对路径，不要 `page.goto('http://localhost:4000/...')` 硬写；多环境用 `.env.{env}` + `TEST_ENV` 切换。
 - **项目矩阵**：`projects` 定义浏览器/设备组合；PR 用 chromium 省时，主干跑全矩阵；认证/非认证用 `dependencies` 串联 setup 项目。

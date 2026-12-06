@@ -4,6 +4,8 @@
 
 **项目 = 分组执行**：多浏览器、按环境、按类型（e2e/api/visual）分开项目；**依赖 = 串联 setup**（setup project → 主测试）。核心判据：
 
+**为什么按维度拆项目**：一个维度 = 一组需要统一前置条件与执行参数的测试。按浏览器拆，是因为渲染引擎差异（同一选择器在 chromium 过、webkit 挂）；按环境拆，是因为 baseURL/数据/权限不同，混跑会让断言互相串味；按类型拆，是因为 e2e 慢而重、api 快而轻、visual 依赖视口固定——各自节奏不同。维度正交就正交拆，不正交就别拆——每多一个项目就多一份 CI 成本与报告噪音。
+
 - 基本多项目 = 按浏览器分组（chromium/firefox/webkit），用 `devices` 预设。
 - 环境项目 = 按 baseURL 分组（staging/production/local）。
 - 类型项目 = 按 testDir 分组（e2e/api/visual）。
