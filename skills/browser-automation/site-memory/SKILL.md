@@ -1,6 +1,7 @@
 ---
 name: site-memory
 description: 持久记忆系统，为浏览器自动化任务提供跨会话的上下文保持能力。基于 Markdown 文件存储，支持索引管理、语义召回、多种笔记类型。**强制启用，记忆存储于本技能专属目录。**
+license: MIT
 ---
 
 # site-memory - 持久记忆子系统
