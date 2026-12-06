@@ -24,6 +24,8 @@
 
 **为什么取完就要校验而不是攒到交付时**：提取错误的代价随环节后移而放大——攒一批错数据去交付，对方才发现字段缺失时整批要重抓重提。数量、必填与格式在取完时校验，能把"选择器失效"这类问题定位在源头当场修；静默产出空数据则把失败推迟到最难溯源的环节，还会让下游误以为"目标本就没有"，这是最贵的一种假绿。
 
+**为什么"Playwright 能解析 HTML"这句话要拆成两半说**：能解析的是它驱动的浏览器引擎，不是 Playwright 本身。Playwright 是驱动层，只经协议控制浏览器；页面加载、HTML 解析、DOM 构建与 JS 执行全是 Chromium/WebKit/Firefox 引擎在做的。所以"解析"只有三条成立路径：①导航加载后读活 DOM（`page.content()` 返回的是当前 DOM 的序列化即 doctype + `documentElement.outerHTML`，定位器查询的也是一棵已建好的树）；②`page.setContent(html)` 把现成字符串喂进页面帧由浏览器解析；③`page.evaluate()` 里借页面原生 API（`DOMParser`、`innerHTML=`）。三条路的解析者始终是浏览器。反过来，脱离浏览器要 Playwright 单独当解析器是不成立的——`evaluate()` 跑在页面上下文，服务端库（如 JSDOM）带不进去，已渲染好的页面再在服务端重解析纯属冗余。判据：要"浏览器眼中的 DOM"（JS 注入后、容错修正后）走上面三条路；只是对一段静态字符串取字段、不需要渲染语义，用轻量解析器（parse5/cheerio/parsel）即可，别为了解析而起浏览器。
+
 ## 工具做法（how，七件套命令形态）
 
 **静态页字段提取**（自带工具箱 `crawler extract`，支持 #id/.class + 正则 + stdin）：
@@ -32,13 +34,15 @@ python scripts/run.py crawler extract --file <page.html> --selectors '#id,.class
 cat <page.html> | python scripts/run.py crawler extract --selectors '#id'
 ```
 
-**渲染页结构化提取**（playwright-cli eval）：
+**渲染页结构化提取**（playwright-cli eval；`content()`／定位器读的是活 DOM，须等渲染稳定后再取，读早了拿到初始 HTML 外壳）：
 ```
 playwright-cli -s=<session> eval "() => [...document.querySelectorAll('<选择器>')].map(e => ({...}))"
 # CSS 选不到时按文本/属性过滤
 playwright-cli -s=<session> eval "() => [...document.querySelectorAll('<标签>')].filter(el => <条件>).map(el => el.textContent.trim())"
 # 列表→详情两阶段：取稳定 id 数组
 playwright-cli -s=<session> eval "() => [...document.querySelectorAll('[data-id]')].map(e => e.dataset.id)"
+# 现成 HTML 字符串按浏览器规则解析：setContent 是 Playwright API（非 CLI 命令），走库代码
+# page.setContent(html); page.locator('<选择器>').innerText()
 ```
 
 **行数据规范化 + 覆盖度**（自带工具箱 `table-extract`，completeness 恒为 unknown，不假设完整）：
