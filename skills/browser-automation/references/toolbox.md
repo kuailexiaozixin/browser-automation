@@ -13,11 +13,13 @@
 | `evidence/` | `evidence-pack`、`debug-capture` | 把证据按步骤打包成报告；把调试证据链编排成一条命令 |
 | `scaffold/` | `pw-scaffold`、`site-note`、`site-forge`、`with-server` | 生成测试项目骨架 / 站点手册模板与骨架 / 管理被测服务器生命周期 |
 | `security/` | `approval-token` | 敏感操作的一次性审批令牌（决策四态、防重放） |
-| `audit/` | `generate-manifest`、`audit-selectors`、`check-coverage`、`analyze-failures` | 反向审计已有测试资产：从源码生成清单、选择器稳定性审计、覆盖度检查、失败归类与修复计划 |
+| `audit/` | `generate-manifest`、`audit-selectors`、`check-coverage`、`analyze-failures`、`self-check` | 反向审计已有测试资产：从源码生成清单、选择器稳定性审计、覆盖度检查、失败归类与修复计划；技能自身 38 门自检（结构闭包 S2.7 双向核脚本↔映射、文档闭包 S11.1-3 核孤岛篇/工具文档/subskill 提名、S3.4 Edge 定位腿、S9/S10 链接可达） |
 
 各组 README：`scripts/cdp/README.md`、`scripts/core/README.md`、`scripts/extract/README.md`、`scripts/evidence/README.md`、`scripts/scaffold/README.md`、`scripts/security/README.md`、`scripts/audit/README.md`。能复用官方工具就优先复用，工具箱只补官方缺口。
 
 **反向审计组（audit/）**：`generate-manifest` 从前端源码抽出路由/元素/API 线索生成待核对清单；`audit-selectors` 审计选择器是否带稳定属性；`check-coverage` 对照清单与用例文本推断覆盖度（五级）；`analyze-failures` 读 JSON 报告做失败归类与修复计划。四者只读源码/清单/报告、只写报告文件，纯静态分析、不运行测试。详见 `scripts/audit/README.md`。
+
+**技能自检（audit/self-check）**：`self-check` 是技能自身的 38 门离线门，跑一遍即全树结构/文档/闭包核验——S2.7 闭世界核「scripts/<子目录> 脚本 ≡ run.py TOOLS 映射」双向（防草件漏进 shipped、防映射悬空），S11.1/S11.2/S11.3 文档闭包核「references 无孤岛篇 / run.py 每个工具在 toolbox.md 有一行 / subskills/ 每个子技能被 SKILL.md 提名」，S3.4 核 install 脚本的 Edge 定位腿在 CheckOnly 下能命中（注册表 `App Paths\msedge.exe` 优先），S9/S10 核 references 与 vendor 家族跨域 .md 链接全可达。纯离线、不联网、不装东西，`python scripts/run.py self-check` 一行跑完，38 门全 PASS 即技能结构健康。详见 `scripts/audit/README.md`。
 
 **轻量爬虫引擎（extract/crawler）**：`crawler` 把爬虫通用机制（robots 合规、自适应限速、规范化去重、BFS/DFS、深度/域/路径边界、错误分类退避、checkpoint 续爬、字段提取）封装成一条命令；只做 HTTP 静态抓取，需 JS 渲染/登录态的页面交给浏览器工具。详见 `scripts/extract/README.md`。
 
@@ -47,7 +49,7 @@
 | Mock 与前端逆向 | 已覆盖关闭 | 官方 route/unroute + har-diff/crawler 逆向面已覆盖；拦截/撤销/重放闭环已实跑（418 拦截→unroute 恢复） |
 | 实时看板（live_board） | 定性关闭 | 常驻 http.server 推帧服务与官方通道形态不同源（自起服务），不整迁；帧抓取需要时走官方 screenshot 通道 |
 | Trace 分析与调试 | 已覆盖关闭 | 官方 tracing-start/stop 产 trace.zip + evidence-pack/debug-capture 已覆盖；本轮已实跑产 `.trace`（29005B） |
-| 扩展安装脚本（install-playwright-extension.ps1） | 已迁本体 | `scripts/core/install-playwright-extension.ps1`：上游源码构建 dist + 核对 manifest key 钉住 ID `mmlmfjhmonkocbjadbfplnigmagldckm` + `--load-extension` 注册进日常 Edge profile；未实跑（注册需用户决定，构建需上游源码树），指针已写进治理文档「扩展未安装怎么办」段 |
+| 扩展安装脚本（install-playwright-extension.ps1） | 已迁 + 实跑打通 | `scripts/core/install-playwright-extension.ps1`：上游源码构建 dist（`build.mjs` 走 rollup+TypeScript 编译器 API、esbuild:false 绕 Windows spawn EFTYPE）+ 核对 manifest key 钉住 ID `mmlmfjhmonkocbjadbfplnigmagldckm` + Edge `App Paths\msedge.exe` 注册表定位 + `--load-extension` 注册进日常 Edge profile；`-CheckOnly` 无参默认只读自检（dist 在不在 / Edge 定位 / 注册态），构建段 2026-12-05 实跑成功（`dist/manifest.json` v0.6.0 key 钉死、CheckOnly 全绿）；self-check S4 钉 build 链 + manifest key，入口 `python scripts/run.py install-extension`（无参=CheckOnly，离线安全） |
 | 遮挡探测（browse 遮挡点名补位） | 已迁（自建） | `extract/occlusion.py`：elementFromPoint 中心点判定（2026-12-05 实跑三态——基线 false → 盖住 true 并回遮挡物 → 移除回 false）；官方 click/fill 无遮挡信号，故为探测面非拦截面 |
 | 两篇 references（open-web-hardening / playwright-mcp） | 不整迁（登记关闭） | open-web-hardening 的信任轴与连接优先级已在 SKILL 决策原则与治理文档内同源表述，整篇迁入只会双源漂移；playwright-mcp 为纯指针篇，工具面以本文件七件套节为准。二者随来源树删除，关闭理由即本行 |
 

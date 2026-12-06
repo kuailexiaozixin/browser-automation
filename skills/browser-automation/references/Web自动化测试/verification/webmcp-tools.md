@@ -20,13 +20,26 @@
 playwright-cli -s=<session> webmcp-list
 ```
 
-**2）按 schema 调用指定工具**：
+**2）按 schema 调用指定工具**（两条通道别混记）：
+
+官方通道（playwright-cli 托管浏览器；托管浏览器未必带原生面，能否列举取决于其启动标志）：
 
 ```
 playwright-cli -s=<session> webmcp-call <name> --params '<json>'
 # 同名工具来自不同 frame 时，用 --frame 指明来源：
 playwright-cli -s=<session> webmcp-call <name> --params '<json>' --frame <frame>
 ```
+
+自起 headed Edge 隔离通道（真页已验路径；`scripts/extract/webmcp.py` 的 COLLECT/CALL 载荷走 run-code 在页内执行，与 cli 自带 `webmcp-list/call` 子命令不是一回事）：
+
+```js
+// 页内（页面代码或探针）先 registerTool(tool) 注册后：
+await document.modelContext.getTools()                 // Promise<Array<Tool>>，须 await
+const inst = (await document.modelContext.getTools()).find(t => t.name === '<name>');
+await document.modelContext.executeTool(inst, { ... }) // 第1参须原生 Tool 实例，自造对象/名字串会被拒绝
+```
+
+> 按名调用的要点：先在 `await getTools()` 数组里按 `name` 找原生实例，再把实例传给 `executeTool`；`getTools()` 同步读拿到的是 Promise、不是数组。
 
 **3）校验可见 UI 效果与来源**：用页面求值读取结果状态，记录元素/frame 出处；不要把工具返回的可信度当作 UI 已变化的证据。
 
@@ -35,6 +48,14 @@ playwright-cli -s=<session> eval <func>
 ```
 
 > 适用条件：`webmcp-list` 报"No WebMCP tools registered"时，说明页面未注册或浏览器未启用该能力，此时该通道不可用，应改用无障碍树/快照通道，不要伪造工具名去调用。`--params` 的 JSON 形状取自工具 schema，不写死；`--frame` 仅在工具名有歧义时使用。
+
+## 真页实测证据（2026-12-06，headed Edge 158.0.4370.61，自起隔离探针）
+
+- **原生面在 `document.modelContext`**（原型 `ModelContext`），在普通真实站点（example.com）上即存在（`'modelContext' in document === true`）；`navigator.modelContext` 原生不存在，测试页给它赋值只会造出一个同名自造物、不是原生通道。
+- **注册/枚举/调用全通**：`registerTool(tool)` 返回 Promise → `executeTool` 前须先 `await getTools()`（本身也是 Promise，解析为原生 `Tool` 实例数组，原型属性含 `name/description/inputSchema/window/origin/annotations`，`execute` 不是 Tool 自身方法）→ `executeTool(toolInstance, inputObj)` 回真实业务返回值且页面侧 `execute` 被调用。事件 `ontoolchange/ontoolactivated/ontoolcancel` 可挂（注册触发 change、执行触发 activated）。
+- **签名坑**：`executeTool` 第1参只认原生 `Tool` 实例——自造普通对象或工具名字串都抛 `parameter 1 is not of type 'Tool'`。按名调用必须先在 `await getTools()` 结果里按名找原生实例，再传该实例。
+- **`'window' in t` 不是剔除条件**：本页自注册的工具同样带 `window` 属性，拿它过滤会把本页工具一并剔掉、误报「未注册」。判据只认 `await getTools()` 解析数组是否为空；`window` 只作来源标注。
+- **WebGPU 同浏览器复测**：`navigator.gpu` 在 secure 上下文（https）存在（http/about:blank 下缺席属预期）；默认标志下 adapter/device/canvas 全通（AMD Radeon 780M / rdna-3），离屏 render pass 回读得清色 `(51,102,229,255)`、compute 回读 `ff8040ff`；`--use-angle=vulkan` 等标志反而让 `requestAdapter()` 更常返回 null，不要为了开 WebGPU 乱加 Vulkan 标志。
 
 ## 来源标注
 

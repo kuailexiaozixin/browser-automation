@@ -53,17 +53,13 @@ function Write-Err    { param([string]$m) Write-Host "[Install] $m" -ForegroundC
 $scriptDir = $PSScriptRoot
 # 脚本在 scripts/core 下, 技能根为上两级(scripts 的上级); 多级兜底: 若两级下无
 # microsoft-playwright 则取一级上的 scripts 同名目录(历史布局兼容)。
-# 注: $PSScriptRoot 在 -File 直调时可信, 但经 run.py 转发时仍以脚本文件位置为准;
-# 双重 Split-Path 在某些引用形态下会把 $skillRoot 算成空, 故按段落手动上跳。
+# 注: $PSScriptRoot 在 -File 直调时可信, 但经 run.py 以 -File 转发时仍以脚本
+# 文件位置为准。不要按段落拆分再 Combine: 盘符冒号与含空格路径段会被切碎
+# (实测拼出 "D: Qoder WorkSpace ...")。直接用 Split-Path -Parent 上跳。
 $skillRoot = $null
 if ($scriptDir) {
-    $parts = $scriptDir -split '[\\/]+'
-    if ($parts.Count -ge 3) {
-        $skillRoot = [System.IO.Path]::Combine($parts[0..($parts.Count - 3)])
-        if (-not $skillRoot) { $skillRoot = $scriptDir }
-    } else {
-        $skillRoot = $scriptDir
-    }
+    $skillRoot = Split-Path -Parent (Split-Path -Parent $scriptDir)
+    if (-not $skillRoot) { $skillRoot = $scriptDir }
 }
 $extSrcDir = Join-Path $skillRoot 'microsoft-playwright\packages\extension'
 if (-not (Test-Path $extSrcDir)) {
@@ -92,11 +88,29 @@ if ($CheckOnly) {
         }
     }
     $edgeFound = $null
-    foreach ($p in @(
-        "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
-        "$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe",
-        "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe"
-    )) { if (Test-Path $p) { $edgeFound = $p; break } }
+    # 注: System32\WindowsPowerShell 子进程里 $env:ProgramFiles(x86) 可能取到宿主 32 位值或空,
+    # 故用 GetEnvironmentVariable 显式取机器级 ProgramFiles(x86)，兜底取 ProgramFiles（本环境 Edge 装在 32 位目录）。
+    $pf86 = [System.Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+    $pfCommon = [System.Environment]::GetEnvironmentVariable('ProgramFiles')
+    if (-not $pf86) { $pf86 = $pfCommon }
+    $edgeCandidates = @()
+    if ($pfCommon) { $edgeCandidates += "$pfCommon\Microsoft\Edge\Application\msedge.exe" }
+    if ($pf86) { $edgeCandidates += "$pf86\Microsoft\Edge\Application\msedge.exe" }
+    $edgeCandidates += "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe"
+    # 子进程里 GetEnvironmentVariable 取不到 32 位目录值，优先走注册表 App Paths 兜底
+    $regAppPaths = @(
+        'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe',
+        'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe'
+    )
+    foreach ($rp in $regAppPaths) {
+        try {
+            $rv = (Get-ItemProperty -Path $rp -ErrorAction SilentlyContinue).'(default)'
+            if ($rv -and (Test-Path -LiteralPath $rv)) { $edgeFound = $rv; break }
+        } catch {}
+    }
+    if (-not $edgeFound) {
+        foreach ($p in $edgeCandidates) { if ($p -and (Test-Path -LiteralPath $p)) { $edgeFound = $p; break } }
+    }
     Write-Step "CheckOnly: Edge executable found=$([bool]$edgeFound)${edgeFound:+ path=$edgeFound}"
     $registered = $false
     if (Test-Path $EdgeUserDataDir) {
@@ -142,15 +156,19 @@ function Find-EdgePath {
     foreach ($p in $regPaths) {
         try {
             $v = (Get-ItemProperty -Path $p -ErrorAction SilentlyContinue).'(default)'
-            if ($v -and (Test-Path $v)) { return $v }
+            if ($v -and (Test-Path -LiteralPath $v)) { return $v }
         } catch {}
     }
-    $common = @(
-        "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
-        "$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe",
-        "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe"
-    )
-    foreach ($p in $common) { if (Test-Path $p) { return $p } }
+    # 注: System32\WindowsPowerShell 子进程里 $env:ProgramFiles(x86) 可能取到宿主 32 位值或空,
+    # 故用 GetEnvironmentVariable 显式取机器级 ProgramFiles(x86)，兜底取 ProgramFiles（本环境 Edge 装在 32 位目录）。
+    $pf86common = [System.Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+    if (-not $pf86common) { $pf86common = [System.Environment]::GetEnvironmentVariable('ProgramFiles') }
+    $pfCommon = [System.Environment]::GetEnvironmentVariable('ProgramFiles')
+    $edgeCandidates = @()
+    if ($pfCommon) { $edgeCandidates += "$pfCommon\Microsoft\Edge\Application\msedge.exe" }
+    if ($pf86common) { $edgeCandidates += "$pf86common\Microsoft\Edge\Application\msedge.exe" }
+    $edgeCandidates += "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe"
+    foreach ($p in $edgeCandidates) { if ($p -and (Test-Path -LiteralPath $p)) { return $p } }
     return $null
 }
 
@@ -183,22 +201,24 @@ if (-not (Test-Path $distManifest)) {
     Push-Location $extSrcDir
     try {
         # Install the build toolchain locally so the build does not depend on the
-        # monorepo's package manager (pnpm/npm workspace setup).
-        Write-Step "Installing vite + react build deps into extension folder..."
-        $null = & npm install --no-save --no-audit --no-fund vite@^6 @vitejs/plugin-react vite-plugin-static-copy react react-dom 2>&1
+        # monorepo's package manager (pnpm/npm workspace setup). typescript ships the
+        # TS->JS transform that build.mjs uses (esbuild is avoided on Windows: its
+        # JS API spawns a .less extension script => EFTYPE).
+        Write-Step "Installing vite + typescript + react build deps into extension folder..."
+        $null = & npm install --no-save --no-audit --no-fund --noproxy '*' vite@^6 typescript@^5 react@^18 react-dom@^18 2>&1
         if ($LASTEXITCODE -ne 0) {
             Write-Err "npm install of build deps failed (exit $LASTEXITCODE). Check network connectivity."
             exit 1
         }
-        $viteBin = Join-Path $extSrcDir 'node_modules\vite\bin\vite.js'
-        if (-not (Test-Path $viteBin)) {
-            Write-Err "vite binary not found after install: $viteBin"
+        $buildScript = Join-Path $extSrcDir 'build.mjs'
+        if (-not (Test-Path $buildScript)) {
+            Write-Err "build script not found: $buildScript"
             exit 1
         }
-        Write-Step "Running vite build..."
-        $null = & node $viteBin build 2>&1
+        Write-Step "Running local build (build.mjs: rollup + typescript, no esbuild)..."
+        $null = & node $buildScript 2>&1
         if ($LASTEXITCODE -ne 0) {
-            Write-Err "vite build failed (exit $LASTEXITCODE). See output above."
+            Write-Err "build.mjs failed (exit $LASTEXITCODE). See output above."
             exit 1
         }
     } finally {

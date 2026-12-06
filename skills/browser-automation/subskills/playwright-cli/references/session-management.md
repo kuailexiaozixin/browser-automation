@@ -158,6 +158,8 @@ playwright-cli attach --extension=msedge
 
 When the extension is not installed in that browser, `attach` fails with `Playwright Extension not found in "<profile path>"`. Try the other browser, or ask the user to install the extension.
 
+**本地构建 + Edge 注册（商店装不了 / 离线 / 要定制时）**：本技能自带从源码构建官方 Playwright Extension 并注册进 Edge 的路径——一条命令 `python scripts/run.py install-extension`（底层 `scripts/core/install-playwright-extension.ps1`；无参默认 `-CheckOnly` 只读自检，需注册时显式带参）完成 本地构建 → `--load-extension` 注册 → 复登收尾。构建走 `build.mjs`（rollup + TypeScript 编译器 API，**不走 esbuild 子进程**，Windows 上 esbuild JS API 会 spawn 无扩展名脚本致 `EFTYPE`）；扩展 ID 经 manifest 的 `key` 字段钉死，与商店版一致。详见 SKILL.md「本地构建 + Edge 注册路径」段。
+
 The session controls only its own tabs: the tabs that the user picked on the connect page, and the tabs that the session opened. The extension puts them into a
 tab group. Give the session a name for the task, and optionally a
 color:

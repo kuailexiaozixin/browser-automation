@@ -4,20 +4,37 @@
 源形态（PlayWright webmcp.py）：Python playwright 经裸 CDP 直连，在页内读
 document.modelContext ?? navigator.modelContext 的 getTools()（过滤 'window' in t
 的非本页工具，inputSchema 字符串则 JSON.parse），按名 call：有 executeTool 走
-executeTool(tool, inputJson)，否则 invokeTool(name, JSON.parse)。
+executeTool(tool, inputObj)，否则 invokeTool(name, inputObj)。
 官方通道等价形态：同一 COLLECT/CALL 载荷经 run-code --filename 执行、base64 单行
 回执（page-markdown 同纪律）。stdout 仅 JSON 一行。
 
 参数形态（tidb8 语法复核）：executeTool 与 invokeTool 均收【对象】形
 （mock 页实证：executeTool(tool, inputObj)；invokeTool(name, inputObj)），
-CALL 载荷先 JSON.parse 后再传，与源 Playwright 语义一致。
+CALL 载荷先 JSON.parse 后再传，与源 Playwright 语义一致。注：头注旧口径曾写
+「executeTool 传字符串」——与现行代码（inputObj 对象）不符，以代码为准。
 
-真实性边界（探针 tidb8 已验证）：普通页无 modelContext 回 count=0；mock 页
-（page.setContent 赋值 modelContext）回列举+调用两通。真实 WebMCP 页通常需
-Edge 加 --enable-features=WebMCP 自起；官方通道下浏览器由 playwright-cli 管理，
-不自起浏览器，无法在此加该启动参数 ⇒ 真实页可用性只定性为「载荷就绪、待真页」，
-不冒充已验证。executeTool 形参数为对象；源实现直接把 inputJson 字符串传给它，
-本版保持源语义：executeTool(tool, inputJson 字符串)、invokeTool(name, JSON.parse 后对象)。
+真实性边界（真页实测，headed Edge 158.0.4370.61，2026-12-06）：
+- 原生面 = document.modelContext（原型 ModelContext），非 navigator.modelContext
+  （后者在原生页不存在，mock 页给它赋值纯属自造物）。默认标志下原生面即在：
+  example.com 上 'modelContext' in document === true，isSecureContext === true。
+- 原生方法（原型）：registerTool(tool)->Promise、getTools()->Promise<Array<Tool>>、
+  executeTool(toolInstance, inputObj)（arity 1，只认原生 Tool 实例，自造对象/名字串
+  均抛 "parameter 1 is not of type 'Tool'"）、ontoolchange/ontoolactivated/ontoolcancel。
+  getTools() 返回 Promise（非数组），须 await；解析后元素是 [object Tool]，
+  原型属性 name/description/title/window/origin/inputSchema/annotations，
+  execute 不是 Tool 自身方法（调用走 ModelContext.executeTool）。
+  本页注册后 getTools 回 count=1（ping_tool，'window' in t === true ⇒ 本页工具过滤
+  逻辑需注意：本页自有工具也带 window 属性，源形态的过滤会误杀——见下）。
+- 已打通：registerTool 注册 → await getTools() 枚举 → executeTool(原生实例,{text})
+  回 "pong:..." 且 execute 被真实调用（nativeCalls 记入参）。
+- 官方通道下浏览器由 playwright-cli 管理，不自起，无法加 --enable-features=WebMCP
+  ⇒ 本文件的官方通道载荷在托管浏览器上能否拿到原生面取决于托管浏览器标志；
+  真页验证走自起 headed Edge 隔离探针（ba-staging/webmcp-live-probe*.py），
+  结论以探针结果 json 为准，不冒充官方通道已验。
+- 修正提醒：COLLECT 的 `'window' in t` 过滤源自对「非本页工具」的排除；真页实测
+  本页 ping_tool 同样满足 'window' in t ⇒ 该过滤在原生通道会把本页工具一并过滤掉，
+  count 回 0。用原生面列举时不要据此断言「页面未注册工具」，应改判据：
+  以 await getTools() 的解析数组长度为准，window 属性只作来源标注、不作剔除条件。
 """
 import argparse
 import json
@@ -27,19 +44,24 @@ import sys
 import tempfile
 
 COLLECT_JS = r"""
-(function(){
+(async function(){
   var mc = (typeof document !== 'undefined' && document.modelContext) || (typeof navigator !== 'undefined' && navigator.modelContext) || null;
   if (!mc || typeof mc.getTools !== 'function') return {ok:false, error:'no modelContext', tools:[]};
   var raw = mc.getTools() || [];
-  var tools = [];
-  for (var i=0;i<raw.length;i++){
-    var t = raw[i];
-    if ('window' in t) continue;
+  // 原生 getTools() 返回 Promise（非数组），须 await；'window' in t 对本页工具同样
+  // 成立（真页实测），不得作剔除条件——只能作来源标注，剔除会误杀本页工具。
+  var tools = raw;
+  if (raw && typeof raw.then === 'function') tools = await raw;
+  if (!tools || typeof tools.length !== 'number') tools = (tools && typeof tools === 'object') ? Object.values(tools) : [];
+  var out = [];
+  for (var i=0;i<tools.length;i++){
+    var t = tools[i];
+    if (!t || !t.name) continue;
     var sch = t.inputSchema;
     if (typeof sch === 'string') { try { sch = JSON.parse(sch); } catch(e) { sch = null; } }
-    tools.push({name: t.name, description: t.description || '', inputSchema: sch});
+    out.push({name: t.name, description: t.description || '', inputSchema: sch});
   }
-  return {ok:true, count: tools.length, tools: tools};
+  return {ok:true, count: out.length, tools: out};
 })()
 """.strip()
 
@@ -48,6 +70,8 @@ CALL_JS_TMPL = r"""
   var mc = (typeof document !== 'undefined' && document.modelContext) || (typeof navigator !== 'undefined' && navigator.modelContext) || null;
   if (!mc) return {ok:false, error:'no modelContext'};
   var tools = mc.getTools() || [];
+  if (tools && typeof tools.then === 'function') tools = await tools;
+  if (!tools || typeof tools.length !== 'number') tools = (tools && typeof tools === 'object') ? Object.values(tools) : [];
   var found = null;
   for (var i=0;i<tools.length;i++){ if (tools[i].name === __NAME__) { found = tools[i]; break; } }
   if (!found) return {ok:false, error:'tool not found: ' + __NAME__};

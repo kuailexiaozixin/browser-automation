@@ -32,7 +32,7 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "origin": "npm:chrome-devtools-mcp@1.15.0",
       "packageVersion": "1.15.0",
       "where": "npx-cache",
       "files": [
@@ -54,7 +54,7 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "origin": "npm:chrome-devtools-mcp@1.15.0",
       "packageVersion": "1.15.0",
       "where": "npx-cache",
       "files": [
@@ -71,7 +71,7 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "origin": "npm:chrome-devtools-mcp@1.15.0",
       "packageVersion": "1.15.0",
       "where": "npx-cache",
       "files": [
@@ -108,7 +108,7 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "origin": "npm:chrome-devtools-mcp@1.15.0",
       "packageVersion": "1.15.0",
       "where": "npx-cache",
       "files": [
@@ -125,7 +125,7 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "origin": "npm:chrome-devtools-mcp@1.15.0",
       "packageVersion": "1.15.0",
       "where": "npx-cache",
       "files": [
@@ -162,7 +162,7 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "origin": "npm:chrome-devtools-mcp@1.15.0",
       "packageVersion": "1.15.0",
       "where": "npx-cache",
       "files": [
@@ -179,7 +179,7 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "origin": "npm:chrome-devtools-mcp@1.15.0",
       "packageVersion": "1.15.0",
       "where": "npx-cache",
       "files": [
@@ -201,7 +201,7 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.14.0",
+      "origin": "npm:chrome-devtools-mcp@1.15.0",
       "packageVersion": "1.15.0",
       "where": "npx-cache",
       "files": [
@@ -296,8 +296,8 @@
         },
         {
           "path": "references/session-management.md",
-          "bytes": 7698,
-          "sha256": "ed0879524389ecdffa300756f1c9b3bebae332a30eee7349200caa9fbcc8f467"
+          "bytes": 8412,
+          "sha256": "76788e88be448ec35387168d4a1a996712c51e7b998194b72183f126dd46dc5e"
         },
         {
           "path": "references/storage-state.md",

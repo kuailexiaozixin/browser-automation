@@ -49,10 +49,13 @@ TOOLS = {
     "audit-selectors":   ("audit/audit-selectors.py",   "python"),
     "check-coverage":    ("audit/check-coverage.py",    "python"),
     "analyze-failures":  ("audit/analyze-failures.py",  "python"),
-    # 本地构建/注册 Playwright Extension 的备用脚本; 仅 -CheckOnly 只读检查可经
-    # 统一入口调用, 无参数直调会进入构建/注册路径(需上游源码树 + 关 Edge 一次),
-    # 仅商店不可得时手工执行, 不作默认路径。
+    "self-check":        ("audit/self-check.py",        "python"),
+    # 本地构建/注册 Playwright Extension 的备用脚本; 无参直调默认走 -CheckOnly
+    # (只读自检, 离线安全, 由 main() 注入), 需构建/注册时显式带参(如 -SkipBuild /
+    # -EdgeUserDataDir ...), 需上游源码树 + 关 Edge 一次, 仅商店不可得时手工执行,
+    # 不作默认路径。
     "install-extension": ("core/install-playwright-extension.ps1", "powershell"),
+
 }
 
 
@@ -77,6 +80,11 @@ def main():
     if not script.is_file():
         print(f"ERR 工具脚本缺失: {rel}", file=sys.stderr)
         return 3
+
+    # install-extension：无参直调默认走 -CheckOnly（只读自检：dist 在不在 / Edge 定位 /
+    # 注册态，不构建不注册不启 Edge 不杀进程），可离线安全跑；用户显式带参才走构建/注册路径。
+    if name == "install-extension" and not rest:
+        rest = ["-CheckOnly"]
 
     cmd = ([sys.executable, str(script)] if runner == "python"
            else ["node", str(script)] if runner == "node"

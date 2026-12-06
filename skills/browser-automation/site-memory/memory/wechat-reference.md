@@ -30,6 +30,7 @@ noteTypes: [reference]
 
 ## 交互流程
 - 同域开 `so.qq.com` → POST（`weixin_vertical`+`x-original-uri`）→ 读顶层 `cards` → 主机白名单校验 → 回原文页提 `js_content`。
+- 正文提取：打开 `cards` 里的 `mp.weixin.qq.com` 直链后，用 `python scripts/run.py page-markdown <直链> --session <s> --filter js_content`（官方 playwright-cli 通道，DOM_TO_MD 对 `<p>` 全支持；`--filter` 只留含关键词段，标题恒留）把 `#js_content` 提为 markdown；只需大纲加 `--outline`。
 - 失败分诊：`ok` 非 true 或 `cards` 空→核两枚头与 `sp.tab`；直链异主机→拒收；日期错位→本地按卡片字段筛。
 - 节流：串行请求，垂直档与综合档不混记口径。
 
