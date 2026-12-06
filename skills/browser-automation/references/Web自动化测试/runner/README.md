@@ -7,3 +7,7 @@
 | [playwright-core-scripting.md](playwright-core-scripting.md) | 用 Playwright 库直接写脚本：browser/context/page、断言、route、storageState 时 |
 | [playwright-library-gaps.md](playwright-library-gaps.md) | 命令式工具不具备、需库脚本补的能力：启动期配置/多上下文隔离/时钟/覆盖率/evaluateHandle/自定义选择器/下载 |
 | [aria-snapshots.md](aria-snapshots.md) | 用可访问性树做页面结构指纹与断言：生成/完全匹配/部分匹配/正则/基线维护；与视觉回归互补 |
+
+## 来源标注
+
+- 来源 = 本文件是域导航索引，列出域内篇目与路由；篇目内容判据见各篇自身「来源标注」节。

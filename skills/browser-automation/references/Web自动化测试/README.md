@@ -30,3 +30,7 @@
 **evidence / verification**：[debugging-and-repro](evidence/debugging-and-repro.md) 调试复现 · [recording-evidence](evidence/recording-evidence.md) 录制证据 · [modern-web-verification](verification/modern-web-verification.md) 前端改动验证 · [qa-signoff-loop](verification/qa-signoff-loop.md) QA 门禁 · [coverage-rubric](verification/coverage-rubric.md) 覆盖度契约 · [webmcp-tools](verification/webmcp-tools.md) WebMCP
 
 命令形态以工具实时帮助为准；具体值（端口/选择器/阈值/路径）一律现读、不写死。
+
+## 来源标注
+
+- 来源 = 本文件是域导航索引，列出域内篇目与路由；篇目内容判据见各篇自身「来源标注」节。

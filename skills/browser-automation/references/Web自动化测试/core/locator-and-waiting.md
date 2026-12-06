@@ -71,3 +71,8 @@ chrome-devtools-mcp 是本技能依赖边界内的 MCP 工具集；`pageId` 取�
 **判据**：语义/样式核对优先读回真实 DOM 与计算样式，不凭代码推断；定位与等待都依赖当前页面状态，页面变化后重新取快照。**定位到元素后若要取出文本、且需区分可见/全部或要批量取时，转到 `text-extraction.md`**——本篇只解决"怎么找到元素"，取文本的方法取舍在那一篇。
 
 **命令参数来源**：`getByRole` / `getByLabel` / `getByPlaceholder` / `getByText` / `getByTestId` / `locator` / `filter` / `waitFor` / `waitForFunction` 均为 Playwright 定位与等待 API；chrome-devtools-mcp 工具名与参数取自其工具面；`run-code` 参数以 playwright-cli 实时帮助为准；具体选择器、文本、属性、条件按目标页面现读，不写死。
+
+## 来源标注
+
+- 判据 = 定位器优先级与等待策略的通行原则（角色/语义定位稳于结构路径、等信号不 sleep、读回事实比对），工具无关；定位器优先级参考 Playwright 官方定位指南，等待策略参考 web-first 断言与 flaky 归因实践。
+- 命令 = 取自 Playwright 定位与等待 API（getByRole/getByLabel/getByPlaceholder/getByText/getByTestId/locator/filter/waitFor/waitForFunction）与 chrome-devtools-mcp 工具面；`run-code` 参数以 playwright-cli 实时 `--help` 为准。

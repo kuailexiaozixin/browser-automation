@@ -9,3 +9,7 @@
 | [reporting-and-trace.md](reporting-and-trace.md) | 配置 reporter、trace、失败诊断，及查看器 `Copy as cURL/Fetch/Playwright` 时 |
 | [test-coverage.md](test-coverage.md) | V8 JS/CSS 代码覆盖率、阈值、分片合并时 |
 | [test-engineering.md](test-engineering.md) | config / fixture / POM / 标签 / 注解 / setup 工程结构时 |
+
+## 来源标注
+
+- 来源 = 本文件是域导航索引，列出域内篇目与路由；篇目内容判据见各篇自身「来源标注」节。

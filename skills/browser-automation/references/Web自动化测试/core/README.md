@@ -18,3 +18,7 @@
 | [test-strategy.md](test-strategy.md) | 选择测试类型、判断该不该 mock、静态直读分流时 |
 | [api-testing.md](api-testing.md) | 直接调接口做自动化测试：状态码/契约/鉴权/CRUD、与 E2E 的分工、三种发请求路径 |
 | [auth-reuse.md](auth-reuse.md) | 登录态跨运行复用、UI/API/存储状态取舍时 |
+
+## 来源标注
+
+- 来源 = 本文件是域导航索引，列出域内篇目与路由；篇目内容判据见各篇自身「来源标注」节。
