@@ -23,6 +23,7 @@ TOOLS = {
     "crypto-hook":     ("cdp/crypto-hook.mjs",      "node"),
     "daemon":          ("cdp/daemon.mjs",           "node"),
     "agent":           ("cdp/agent.mjs",            "node"),
+    "postflight-cleanup": ("cdp/postflight-tabs-cleanup.mjs", "node"),
     "har-diff":        ("extract/har-diff.py",      "python"),
     "table-extract":   ("extract/table-extract.py", "python"),
     "crawler":         ("extract/crawler.py",       "python"),
