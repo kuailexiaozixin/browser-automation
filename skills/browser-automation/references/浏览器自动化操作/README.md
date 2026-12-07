@@ -20,3 +20,5 @@
 **governance / platform**：[agent-safety](governance/agent-safety.md) Agent 安全纪律 · [browser-lifecycle-discipline](governance/browser-lifecycle-discipline.md) 浏览器生命周期（复用/保持打开/扩展优先/CDP ws://） · [extension-connection](governance/extension-connection.md) 官方扩展的识别→连接→调用三步链 · [extension-inventory](governance/extension-inventory.md) 各种扩展的清单枚举与可连/可调边界 · [electron-desktop-app](platform/electron-desktop-app.md) Electron CDP 附着
 
 网络请求/mock/离线的完整判据在 `Web自动化测试/runtime/network.md`（跨域指针）。
+
+**跨域参考**：流量存档（HAR）的录制矩阵/识别/提取/回放/凭据卫生见 [../har-guide.md](../har-guide.md)。
