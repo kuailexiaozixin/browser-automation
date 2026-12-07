@@ -21,4 +21,4 @@
 
 网络请求/mock/离线的完整判据在 `Web自动化测试/runtime/network.md`（跨域指针）。
 
-**跨域参考**：流量存档（HAR）的录制矩阵/识别/提取/回放/凭据卫生见 [../har-guide.md](../har-guide.md)。
+**跨域参考**：流量存档（HAR）的录制矩阵/识别/提取/回放/凭据卫生见 [../逆向/har-guide.md](../逆向/har-guide.md)。
