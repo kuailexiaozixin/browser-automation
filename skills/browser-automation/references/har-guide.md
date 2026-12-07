@@ -35,6 +35,7 @@ HAR（HTTP Archive）是**一次浏览会话全部网络流量的 JSON 存档**�
 
 | 路径 | 能否产 HAR/清单 | 形态 | 适用 |
 |---|---|---|---|
+| **干净 headless Edge + recordHar（“auto 模式”等价物，公开数据首选）**：`chromium.launch({ channel: 'msedge', headless: true })` + `newContext({ recordHar })` | ✅ 完整 HAR（实测 179 entries / `content.text` 嵌入） | 标准 HAR 1.2 | 公开数据抓一次包后**离线反复推导**（换字段/改客户端不再访问站点）；见下方姿势 |
 | **Playwright 库 / Test runner**：`newContext({ recordHar })` / `routeFromHAR` | ✅ 完整 HAR（含 `content.text` 可配） | 标准 HAR 1.2 | 需要回放/离线重放；见 network.md |
 | **playwright-cli attach（扩展通道）** | ❌ 无 `--save-har`（0.1.25 实测） | — | 需流量存档时改走下面两条 |
 | **chrome-devtools-mcp** | ⚠️ 无 HAR 导出；`list_network_requests` 内存保留请求清单（默认最近 3 次导航，headers 在、响应正文多失） | 请求清单（非 HAR） | 轻量端点盘点、喂 har-diff |
@@ -79,6 +80,10 @@ HAR（HTTP Archive）是**一次浏览会话全部网络流量的 JSON 存档**�
 - 裸 `.har` 直接喂 `har-diff` 得空结果（顶层键不匹配）——先提 entries。
 - 扩展通道不要为录 HAR 反复重启浏览器换 headless——用监听清单等价替代（单会话纪律优先）。
 - `timings` 各段 `-1` 表示未发生（如复用连接时 `dns/connect`），不是错误。
+- `recordHar.content` 在新版 Playwright（1.65 实测）是**枚举 `'omit'|'attach'|'embed'`，不是布尔**——传 `true` 报 `options.content: expected one of (embed|attach|omit)`。
+- HAR 在 `context.close()` 时才 flush——浏览器没关完就看文件会拿到空/半截。
+- 本机经 `createRequire` 引用七件套 playwright-core 的实际嵌套路径：`D:/npm/node_modules/@playwright/test/node_modules/playwright-core`（顶层 `D:/npm/node_modules/playwright-core` 不存在，勿写死——运行时现查）。
+- 离线再推导姿势（实测）：`context.close()` 后纯读 HAR——按 `_resourceType ∈ {xhr,fetch}` 过滤、排除三方统计域、按 `method+host+path` 聚类出端点表，GraphQL 场景可直接从 `postData.text` 读 `operationName`；全程零网络请求。
 - WS 流量在标准 HAR 1.2 外（`_webSocketMessages` 扩展字段），WS 取证走 [js-reverse-workflow.md](逆向/js-reverse-workflow.md) 网络与 WS 节。
 
 ## 来源标注
