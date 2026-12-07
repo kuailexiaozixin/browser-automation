@@ -82,10 +82,7 @@ python scripts/audit/self-check.py    # 全量自检（构建链、工具箱、�
 - 不代登录、不绕验证码；遇登录墙如实标记受阻，请用户本人处理。
 - 站点案例写入须经质量闸口（`site-memory/scripts/verify-notes.mjs`）；失效内容留墓碑行，不虚构。
 
-## 本仓发布口径
-
-本仓是技能的**虚拟发布树**：根为 `skills/browser-automation/`（gh skill 虚拟树），本地源树结构保持不动，经同步后以 `git push` + `gh skill publish` 发布，发布后以远端 tree sha 等值回查为准。
-
 ## License
 
 MIT，见 [LICENSE](LICENSE)。
+
