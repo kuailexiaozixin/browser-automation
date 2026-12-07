@@ -27,6 +27,7 @@
 | 加解密链路 | [crypto-flow-reverse.md](crypto-flow-reverse.md) | 识别算法、挂钩观察入参出参、定位密钥来源；含**页面内 WebCrypto 可用性判据**（about:blank 无 subtle、btoa 单字节陷阱、cookie/CORS 可见性边界） |
 | 加解密桥接 | [crypto-bridge.md](crypto-bridge.md) | 把逆向结果变成可改包通道（解密→改包→加密代理链）、可逆/不可逆分清 |
 | 验证码与行为挑战 | [captcha-and-challenges.md](captcha-and-challenges.md) | 文字验证码取图交 Agent 识别；行为挑战的只读自检、状态清理复现、通过观测（仅七件套范围） |
+| 流量存档（HAR） | [har-guide.md](har-guide.md) | HTTP Archive 全生命周期：规格字段、录制矩阵（headless recordHar vs 扩展通道监听清单）、识别/提取/回放/凭据卫生；api-derivation 与 protocol-forensics 的录制侧供给 |
 
 ## 三、关系
 
