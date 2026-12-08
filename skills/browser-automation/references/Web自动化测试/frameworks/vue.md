@@ -10,6 +10,10 @@
 - **组件测试走 story gallery + mount**：Playwright 从 **1.62** 起组件测试改为框架无关的 stories 模型——`fixtures.mount()` 导航到你自己的 story gallery 页面（暴露 `window.mount()` / `window.unmount()`），按 story id 渲染，返回根 Locator；旧的实验性 `@playwright/experimental-ct-vue` 包已不再发布。返回的 Locator 带 `update(props)`（同 story 换 props、保留组件状态）与 `unmount()` 两个方法；story id 可经生成的 `Stories` 注册表做类型检查。组件内部要断言的值，由 story 写进隐藏表单的 `data-testid` 输入，测试用 `toHaveValue()` 读回（web-first 自动重试）。
 - **何时用组件测试、何时用 E2E**：纯交互组件（表单控件、数据表、下拉）适合组件测试；强依赖 Pinia/Router/后端数据的流程用 E2E。
 
+**为什么操作走标准 HTML 事件、不碰 Vue 内部 API**：`v-model` 在原生表单元素上落到标准 `input`/`change` 事件，Playwright 的 `fill`/`check`/`selectOption` 触发的事件与真实用户输入完全等价，双向绑定随之更新。走真实事件路径=测的就是用户那条路；若去调组件实例或手动 emit `update:modelValue`，等于绕过真实输入机制，测试通过不代表用户那样操作也通过。
+
+**为什么断言绑定结果、不断言绑定过程**：读组件实例或 store 把测试绑死在实现上——换个 store、重构组件内部，测试就红，但用户看到的其实没变。断言"填完之后依赖该值的可见结果"（文本/列表/按钮可用态），验证的是行为契约而非内部结构，实现怎么改都不影响。Pinia/Vuex 同理：store 变更要在跨页跳转后仍能观察到，才算真正全局，直接读 store 证明不了用户看到什么。
+
 ## 做法（how，七件套命令形态）
 
 工具：playwright-cli（七件套之一）与 Playwright Test runner（用例/组件测试）。选择器与命令形态以实时帮助为准，值为占位、现读不写死。

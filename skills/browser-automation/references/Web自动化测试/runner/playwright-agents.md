@@ -10,6 +10,14 @@
 - **种子先行**：`seed.spec.ts` 是全局 setup/fixture/hooks 的基线，planner 运行它并以之为生成范例；无种子则 planner 创建默认种子，质量不可控。
 - **定义随版本刷新**：每次升级 Playwright 都重新 `init-agents`，以取最新工具与指令；手改定义会被覆盖。
 
+**为什么 Agents 是 runner 的上游而不是替代**：被测代码只能由 Test runner 执行（fixture/断言/重试/报告/trace 是 runner 的领域），Agents 的角色是"写和修这套代码的人"。把 LLM 当 runner 等于让它在运行时决定"什么算过"，断言语义就脱离了代码、无法回归；让 LLM 当上游作者（出计划、写 spec、修失败），最终仍由 runner 以确定性规则裁决，质量才有可审计的落点。分工判据一句话：**LLM 产出的东西要能被 runner 重新执行并复现，而不是 LLM 自己说了算**。
+
+**为什么人工把关钉在"测什么"和"断言是否被弱化"两个点**：非确定性意味着 LLM 会在两个方向出错——漏测（计划没覆盖到关键场景）与弱化（把断言改松以让测试通过）。前者在计划评审拦住（测的范围对不对），后者在 healer 补丁评审拦住（有没有把 `expect` 改弱、用 `skipped` 掩盖真失败）。这两点是 LLM 非确定性最容易"悄悄降级"的地方，且都发生在"代码看起来通过了"的时刻，不评审就会把弱化当成修复收进主干。
+
+**为什么"浏览器路径与 extension 互斥"、需登录态就改走 playwright-cli**：Agents 经 config 的 project 自启浏览器（channel/device 由 config 定），这条路径**不复用日常浏览器登录态**；硬让它带 `--extension` 等于把两条互斥的浏览器启动路径拧在一起，既拿不到真实登录态也破坏了 runner 的确定性。需要 Edge 登录态的探索/验证任务，改走 playwright-cli / mcp 的 extension 模式——判据是"要登录态就换通道，不在 Agents 通道上凑"。
+
+**为什么"种子先行"与"定义随版本刷新"是质量的地基**：`seed.spec.ts` 是全局 setup/fixture/hooks 的基线，planner 以它为生成范例；没有种子，planner 只能自造默认，质量不可控。每次升级 Playwright 都要重跑 `init-agents` 取最新工具与指令、手改定义会被覆盖——不刷新就会拿旧工具面生成新代码，工具漂移与代码漂移脱节。
+
 ## 工具做法（how，命令形态）
 
 工具：Playwright Test runner（`@playwright/test` ≥ 1.56，含 `init-agents` 与 `run-test-mcp-server` 子命令）。参数以所用版本实时 `--help` 为准，本文不写死 loop 枚举。

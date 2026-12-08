@@ -44,6 +44,12 @@ noteTypes: [guidance]
 **Why:** 携程的登录门槛与价格渲染会随会话/参数形态波动；同日六参数入口先跳登录后又可读，但价格 DOM 不稳定。
 **How to apply:** 优先用首页表单生成完整 URL；价格抽取失败时检查正文价格区间与 DOM 变化，不要直接断言无价格；遇登录页重走表单，不输入账号密码。
 
+## 复核记录 2026-12-06（景区评论模块，公众号文章主张核验）
+
+- 来源文章（Selenium 爬携程景区评论）主张：评论容器 `#commentModule`、评论文本 `.commentDetail`、时间 `.commentTime`、翻页 `li.ant-pagination-next`。
+- 实测（古窑民俗博览区 61145，游客态）：`commentDetail=10`、`commentTime=10`、`ant-pagination-next=1`、`commentModule=1`——**四选择器全部 valid，游客态可读首屏评论**；文章的 Selenium 滚动/翻页循环可由 playwright-cli 同构替代（scrollIntoView + click）。
+- 结论：valid（评论模块首屏 DOM）、unknown（301 页翻页稳定性，未连翻）。
+
 ## 复核记录 2026-12-05（回填）
 
 - 首页 `https://hotels.ctrip.com/` 可达，标题为海外酒店页（默认海外标签），正文含上海日期区与「暂无价格」海外卡片，cookie 名录已记名（节选）。国内列表/价格结论沿用 2026-12-04，本轮未重走表单路径，标 unknown。结论：valid（首页海外默认态）、unknown（国内路径本轮）。

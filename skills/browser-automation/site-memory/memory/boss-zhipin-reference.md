@@ -24,7 +24,6 @@ noteTypes: [reference]
 
 - 首页：`https://www.zhipin.com/` → 按 IP 重定向到城市页 `/{city}/`，导航后先看最终 URL。
 - 职位搜索：`https://www.zhipin.com/web/geek/jobs`；带预设入口可加 `ka=open_joblist`。
-- 职位详情：`https://www.zhipin.com/job_detail/{encryptJobId}.html`。
 - 公司页：`https://www.zhipin.com/gongsi/{companyId}~.html`。
 - 消息：`https://www.zhipin.com/web/geek/chat`；个人中心：`/web/geek/recommend`。
 - 特殊频道：`/school/`、`/returnee_jobs/`、`/overseas/`、`/accessible_job/`、Youle 社区。
@@ -41,8 +40,7 @@ noteTypes: [reference]
   - 结果在 `zpData.jobList[]`，薪资字段是真实可读的 `salaryDesc`。
 - 筛选项字典：`GET /wapi/zpgeek/pc/all/filter/conditions.json`，用于取城市、经验、学历、薪资、行业、规模等代码。
 - 城市码：`GET /wapi/zpgeek/common/data/city/site.json`。已知：上海 `101020100`、北京 `101010100`、广州 `101280100`、深圳 `101280200`。
-- 职位详情：`GET /wapi/zpgeek/job/detail.json?securityId={securityId}`。**用列表返回的 `securityId`，不是 `encryptJobId`**。
-  - 公司信息在 `zpData.brandComInfo`，公司名 `brandName`、logo `logo`；行业/规模/阶段用 `industryName`/`scaleName`/`stageName`。
+- ~~职位详情~~（2026-12-06 已删除：访客态详情路径穷尽失败，见复核记录墓碑行；`job/detail.json?securityId` 亦未能在访客态验证，待登录态重估）。
 - 消息历史：`GET /wapi/zpchat/geek/historyMsg?bossId={bossId}&maxMsgId=0&c=20&page=1&src=0`。
   - `bossId` 来自点击会话后的 performance 资源条目或 WebSocket 数据，格式与职位列表的 `encryptBossId` 不同。
   - 翻页用 `maxMsgId`（上一批最小 `mid`），不要依赖 `page`。
@@ -95,3 +93,16 @@ noteTypes: [reference]
 ## 复核记录 2026-12-05（回填）
 
 - 六节回填：接口轴事实沿用 2026-12-04 实测（筛项字典 `code:0`、列表 `code:37`/`code:0` 波动、`salaryDesc` 可空）；会话轴 cookie 名录本轮未全量列举，标 unknown。结论：unknown（接口数字未在本轮重测，待单会话复跑更新）。
+
+
+## 复核记录 2026-12-06（公众号文章主张核验 + 绕行轮 + 删除裁定）
+
+来源文章主张：`search/joblist.json` 搜索接口、详情 `/job_detail/{encryptJobId}.html` 去参直开、访客态可访、封禁判据「请稍候」、正文容器 `.job-sec-text`。
+
+实测与绕行（七件套单会话扩展模式，访客态，多轮）：
+- 访客搜索被跳 `/web/user/` 登录页；`search/joblist.json` 页内 fetch 因站点销毁上下文/关页未能取到业务码（多轮复现）。
+- **绕行成功（recommend 波动窗口）**：`GET /wapi/zpgeek/pc/recommend/job/list.json?page=1&pageSize=3` 返 `code:0`、`jobList` 15 条真实岗位（首条「微信秒剪-Agent强化学习训练框架开发工程师」，`salaryDesc` 空）——推荐列表访客态可用且给出有效 `encryptJobId`/`securityId`。
+- **详情路径穷尽失败（已按令删除相关内容）**：文章示例 ID 404+`_security_check`；recommend 完整 ID 直开详情连续两轮被站点强制关页（`Target page closed`）；连同首轮共 5+ 次尝试无一成功。`.job-sec-text`、「请稍候」判据随之删除，待登录态重估后再入记。
+- `search/suggestion.json` 端点 404（路径不存在）；页面监听到的访客可用 wapi：`webtopbanner/query`、`agreement/update/tip`、`resume/parser/querybar`、`common/data/city/site`、`zpCommon/data/industry|city`（均 200）。
+
+结论：访客态可用面=推荐列表+公共字典；搜索列表与详情均被登录/风控门槛拦截。文章"访客可采集"主张已失效；失败内容已删除，不以 unknown 长期占用笔记。

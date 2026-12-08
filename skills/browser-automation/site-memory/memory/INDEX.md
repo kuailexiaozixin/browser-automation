@@ -1,12 +1,17 @@
-- boss-zhipin-reference.md — BOSS直聘：接口状态波动，同日 code 37/code 0；薪资可能为空，聊天跳登录页
+- gz-gov-reference.md — 广三农：区镇连线静态翻页（index_{i}.html）与 ul.fylist 结构全 valid，20 条/页访客直读
+- ningbo-gov-reference.md — 宁波农局：文章 dataproxy.jsp 路线已失效（https 化改版，接口 404+脚本移除）；新版数据流待重逆向
+- eastmoney-reference.md — 东方财富：push2 股票列表与 datacenter 财务报表访客可用；datacenter-web 跨子域 CORS 须 goto 直读；文章字典有误映射
+- leetcode-reference.md — 力扣：graphql 公开 profile 查询访客态可用（三载荷形态均 200，acTotal 实测真值）；限频未压测
+- jd-reference.md — 京东：全站（搜索/类目/详情/移动端）统一登录墙，风控为设备指纹型；无可匿名旁路；gl-item 解析待登录态重估
+- boss-zhipin-reference.md — BOSS直聘：接口状态波动，同日 code 37/code 0；访客搜索被跳登录页，详情示例 ID 404+_security_check；薪资可能为空，聊天跳登录页
 - bilibili-reference.md — B站：公开页与搜索仍可用；登录检测与收藏控件选择器已漂移
-- ctrip-guidance.md — 携程：六参数直连本轮可读但价格为空；首页完整参数路径仍匿名可用
+- ctrip-guidance.md — 携程：六参数直连本轮可读但价格为空；首页完整参数路径仍匿名可用；景区评论模块四选择器游客态 valid（2026-12-06）
 - feishu-guidance.md — 飞书：根站可达，docx 跳扫码登录；需具体文档链接与登录态复验
 - github-reference.md — GitHub：仓库页/README 可读；匿名 API 403 限流，用 playwright-cli/CDP 页面内取数
 - wehotel-reference.md — 锦江 WeHotel：2026-12-04 复核通过，参数大小写与链接去重有效
 - weread-guidance.md — 微信读书：新书榜公开可读；登录检测需加正文文本兜底，阅读流程未验证
-- xiaohongshu-guidance.md — 小红书：游客态搜索被重定向到 explore；排序与 token 路径待登录态复验
-- xueqiu-reference.md — 雪球：行情/搜索/热帖/热股端点复核可用；401 或 400016 需登录
+- xiaohongshu-guidance.md — 小红书：游客态被重定向（explore/rednote 分流）；usersearch 裸调 406 签名拒绝；排序、token、用户列表待登录态复验
+- xueqiu-reference.md — 雪球：行情/搜索/热帖/热股端点复核可用；batch/hot_stock/preipo/screener 四组端点访客态 400016 需登录
 - chinatax-reference.md — 国家税务总局 search5：pageNum 从 0 起卡 10 行，searchResultAll.searchTotal 取数，清单走 getFileListByCodeId
 - npc-flk-reference.md — 国家法规库：POST list，total 随分页换值、分类只认叶节点、enumData 为树
 - ctaxnews-reference.md — 中国税网：Search.do 键 start/foundNum/article，数字报扫 period.xml 版面

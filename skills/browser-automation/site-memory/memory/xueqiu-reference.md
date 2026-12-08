@@ -57,3 +57,15 @@ noteTypes: [reference]
 ## 复核记录 2026-12-05（回填）
 
 - 首页 `https://www.xueqiu.com/` 可达，标题「雪球 - 聪明的投资者都在这里」，正文含登录注册（访客态）；cookie 名录已记名。行情/搜索端点数字沿用 2026-12-04，本轮未重测端点，标 unknown。结论：valid（首页与名录）、unknown（端点）。
+
+
+## 复核记录 2026-12-06（公众号文章四组端点核验）
+
+来源文章主张（requests.Session 预热路线）：`batch/quote.json`（symbol=SH000001,SZ399001,SZ399006,SH000688）、`hot_stock/list.json`（type=11/12/13）、`preipo/cn/query.json|preipo/hk/query.json|preipo/us/list.json`、`screener/screen.json`（order_by=follow/follow7d）。
+
+本轮实测（七件套单会话扩展模式，访客态，`xueqiu.com/hq` 同域页内 fetch）：
+- 首轮：`batch/quote.json` 双符号请求 200 可读（`data.items[].quote`：`name/current/percent/market_capital` 数值型）；九端点其余 8 个全部 `400 + error_code 400016`（会话不足）。
+- 预热后重打（先 `goto` quote 端点再回 `/hq`）：**全部 9 个端点均 400/400016**，含首轮成功的 batch——说明 400016 边界不稳定，预热不能稳定解锁，这组端点实质按登录态门槛处理。
+- 端点路径形态本身有效（错误体 `error_uri` 与请求路径一致，非 404）。
+
+结论：文章四组端点路径与响应结构可信（路径存在、字段名与文章一致），但**访客态不可稳定读取**；`batch/quote` 曾在访客会话读出真值属波动窗口。复用判据不变：401/400016→请用户本人登录后取数。

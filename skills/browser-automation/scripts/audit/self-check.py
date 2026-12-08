@@ -133,7 +133,13 @@ except Exception as e:
 # ---- S4 构建链可复现 ------------------------------------------------------
 # playwright-extension/ 是本机上游源码树（构建产物），不进发布树：
 # 无源码树时发布树克隆跑 self-check 只记 SKIP，不记 FAIL。
-_HAS_BUILD = BUILD.is_file() and DIST_MANIFEST.is_file()
+_HAS_SRC = BUILD.is_file()
+_HAS_BUILD = _HAS_SRC and DIST_MANIFEST.is_file()
+if _HAS_SRC and not _HAS_BUILD:
+    # 中间态陷阱（2026-12-06 补）：发布树含 build.mjs 却缺 dist/（被 playwright-extension/.gitignore 忽略）——
+    # 此时 -SkipBuild 路径不可用、端用户必须 npm 联网构建；外发应二选一：附 dist/ 或整树排除。
+    check("S4.0", "构建链中间态（有源码缺 dist）处置明确", False,
+          "build.mjs 在位但 dist/manifest.json 缺失：外发仓库应附带 dist/（-SkipBuild 直接加载）或整树排除 playwright-extension/；当前中间态会让端用户被迫 npm 联网构建")
 if _HAS_BUILD:
     check("S4.1", "build.mjs 在位", BUILD.is_file())
     check("S4.2", "dist/manifest.json 在位", DIST_MANIFEST.is_file())

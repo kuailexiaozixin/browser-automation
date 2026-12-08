@@ -10,6 +10,10 @@
 - **harness 思想移植到 E2E**：Angular 官方推荐 component harness（通过受支持 API 与组件交互、隔离 DOM 内部变化）。E2E 里对应的做法是把 Material 组件当黑盒、走 role 与可见状态断言，把重复交互封装成页面对象方法。
 - **变更检测会自动完成**：harness 在动作后自动触发变更检测并等待 fixture 稳定；E2E 里 Playwright 的自动等待与 web-first 断言承担了等价角色，不需要手动 sleep 等 Angular 渲染。
 
+**为什么只用"面向用户的稳定契约"定位、避开框架内部产物**：`_ngcontent-*` / `_nghost-*` / `ng-reflect-*` 是 Angular 编译/调试产物，每次构建都可能变，进选择器等于把测试绑死在"某次构建的内部实现"上，下次改版选择器就全断。稳定契约（role + 无障碍名、可见文本）对应的是"用户看到什么"，与内部结构解耦，改 DOM 层级也不影响。
+
+**为什么 Material 组件优先走 role、把组件当黑盒**：MatSelect/MatDialog/MatTable 等实现 ARIA 模式（combobox/listbox/option、dialog、grid），`getByRole` 既稳又贴近用户感知；而 `.mat-mdc-button` / `.mat-option` 这类 CSS 类版本间会改，靠它们定位会把测试绑在组件库的具体实现上。把组件当黑盒、走 role 与可见状态断言（harness 思想），DOM 内部怎么改都不影响测试——这是"稳定"与"脆弱"的分界。
+
 ## 做法（how，七件套命令形态）
 
 工具：playwright-cli（七件套之一）与 Playwright Test runner。选择器与命令以实时帮助为准，值为占位、现读不写死。

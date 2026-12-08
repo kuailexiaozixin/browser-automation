@@ -52,3 +52,10 @@ noteTypes: [guidance]
 ## 复核记录 2026-12-05（回填）
 
 - `https://www.xiaohongshu.com/explore` 可达，标题「小红书 - 你的生活兴趣社区」，正文含登录入口（游客态），cookie 名录已记名。搜索/排序/token 路径仍待登录态复验，本轮未登录，标 unknown。结论：valid（explore 游客态）、unknown（登录态搜索）。
+
+
+## 复核记录 2026-12-06（usersearch 主张核验 + 删除裁定）
+
+实测与绕行（七件套单会话扩展模式，访客态）：`www.xiaohongshu.com` 重定向 **rednote.com**（海外分流）；裸 POST `edith…/usersearch` 406 `{"code":-1}`（签名拒绝）；rednote 站内搜索框 placeholder=「登录探索更多内容」——**搜索本身被登录墙阻止**，监听触发条件不成立；edith 域在海外站分流为 `webapi.rednote.com`（监听到 `v2/user/me`、`system/config`、`zones`、`global/config` 均 200）。
+
+**删除裁定（2026-12-06，穷尽访客态手段后）**：`usersearch` 用户列表路径在访客态经裸调、站内触发、监听三路均不可达，相关路径记录已按令移除；待用户本人登录后重估，成功前不再以 unknown 占用本笔记。

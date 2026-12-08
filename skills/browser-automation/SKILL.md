@@ -36,6 +36,8 @@ license: MIT
 
 * **七件套安装与版本**：Playwright、playwright-cli、playwright-mcp、Playwright Test runner、ChromeDevTools、chrome-devtools-mcp，以及 Python / Node.js 两个运行时。
 
+* **Post-Flight 终检脚本（强制）**：任务收尾一律跑 `node scripts/cdp/postflight-tabs-cleanup.mjs --ext-id=<扩展ID> [--session=<固定会话名>]`（扩展 ID 由 detect/安装路径给出），`{groups:0, junkLeft:0}` 且 exit 0 才算任务结束；残留页签与灰组清理、用户页保全由脚本内建判定。
+
 * **Playwright Agents 就绪度**（Web自动化测试场景专用）：Test runner 版本（Agents 需 ≥1.56）、`init-agents` 子命令可用、loop 宿主在位（VS Code / Claude Code / Codex / OpenCode 等以实时 `--help` 枚举为准）、被测项目是否已落地 Agent 定义与 `seed.spec.ts`；输出 `testAgents` 字段，未就绪时只降级到 playwright-cli 手工生成流。
 
 * **PlayWright Extension**：是否已在浏览器 profile 中安装、装在哪个浏览器/profile、token 是否配置。
@@ -151,7 +153,7 @@ python scripts/run.py detect install
 * 装后在扩展设置页复制 token，设置为环境变量 `PLAYWRIGHT_MCP_EXTENSION_TOKEN`（`tokenConfigured` 字段显示是否已配置）。
 * 扩展由用户在浏览器里自行安装，agent 不代改浏览器；未装时优先降级到其它路径，但应说明登录态价值。
 
-**本地构建 + Edge 注册路径（`install-extension` 顶层工具）**：商店装不了（无 Edge 商店账号 / 离线 / 要定制）时，从本地源码构建官方 Playwright Extension 并注册进 Edge——一条命令 `python scripts/run.py install-extension`（底层 `scripts/core/install-playwright-extension.ps1`；无参直调默认 `-CheckOnly` 只读自检，需注册时显式带参）完成：① 本地构建（缺 `dist/` 时自动 `npm install` 拉构建依赖后 `node build.mjs`）② 以 `--load-extension` 启动 Edge 并注册 ③ 复登/收尾。构建源在根目录 `playwright-extension/`（`src/` + `build.mjs` + 可选 `node_modules`）。**Windows 构建铁律**：`build.mjs` 全程**不走 esbuild 子进程**（其 JS API 在 Windows spawn `bin/esbuild` 无扩展名脚本 ⇒ `EFTYPE`，指向 `@esbuild/win32-x64` 的 exe 也不被 vite 接受），改用 **rollup + TypeScript 编译器 API**（`ts.transpileModule`，`esbuild:false`）转译 TS/TSX；构建依赖用 `npm install --no-save --noproxy '*'`（直连绕死代理）。扩展 ID 经 manifest 的 `key` 字段钉死，与商店版一致（`mmlmfjhmonkocbjadbfplnigmagldckm`）。Edge 可执行定位优先走注册表 `App Paths\msedge.exe`（32 位宿主里 `GetEnvironmentVariable` 取 32 位目录值不可靠）。
+**本地构建 + Edge 注册路径（`install-extension` 顶层工具）**：商店装不了（无 Edge 商店账号 / 离线 / 要定制）时，从本地源码构建官方 Playwright Extension 并注册进 Edge——一条命令 `python scripts/run.py install-extension`（底层 `scripts/core/install-playwright-extension.ps1`；无参直调默认 `-CheckOnly` 只读自检，需注册时显式带参）完成：① 本地构建（缺 `dist/` 时自动 `npm install` 拉构建依赖后 `node build.mjs`）② 以 `--load-extension` 启动 Edge 并注册 ③ 复登/收尾。构建源在根目录 `playwright-extension/`（`src/` + `build.mjs` + 可选 `node_modules`——纯构建期缓存，运行时只加载 `dist/`，外发仓库应附 `dist/`（`-SkipBuild` 直接加载）或整树排除该目录；`node_modules/` 已列入 .gitignore。**Windows 构建铁律**：`build.mjs` 全程**不走 esbuild 子进程**（其 JS API 在 Windows spawn `bin/esbuild` 无扩展名脚本 ⇒ `EFTYPE`，指向 `@esbuild/win32-x64` 的 exe 也不被 vite 接受），改用 **rollup + TypeScript 编译器 API**（`ts.transpileModule`，`esbuild:false`）转译 TS/TSX；构建依赖用 `npm install --no-save --noproxy '*'`（直连绕死代理）。扩展 ID 经 manifest 的 `key` 字段钉死，与商店版一致（`mmlmfjhmonkocbjadbfplnigmagldckm`）。Edge 可执行定位优先走注册表 `App Paths\msedge.exe`（32 位宿主里 `GetEnvironmentVariable` 取 32 位目录值不可靠）。
 
 ### 版本落后 → 自动更新
 
