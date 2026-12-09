@@ -1,6 +1,6 @@
 - gz-gov-reference.md — 广三农：区镇连线静态翻页（index_{i}.html）与 ul.fylist 结构全 valid，20 条/页访客直读
 - ningbo-gov-reference.md — 宁波农局：文章 dataproxy.jsp 路线已失效（https 化改版，接口 404+脚本移除）；新版数据流待重逆向
-- eastmoney-reference.md — 东方财富：push2 股票列表与 datacenter 财务报表访客可用；datacenter-web 跨子域 CORS 须 goto 直读；文章字典有误映射
+- eastmoney-reference.md — 东方财富：push2 股票列表+datacenter 财务报表+行业研报 industry.jshtml（SSR 50 行/页→详情→PDF 直链可下）三路访客可用；datacenter-web 跨子域 CORS 须 goto 直读；文章 PDF 封禁/1041 页断言已失效
 - leetcode-reference.md — 力扣：graphql 公开 profile 查询访客态可用（三载荷形态均 200，acTotal 实测真值）；限频未压测
 - jd-reference.md — 京东：全站（搜索/类目/详情/移动端）统一登录墙，风控为设备指纹型；无可匿名旁路；gl-item 解析待登录态重估
 - boss-zhipin-reference.md — BOSS直聘：接口状态波动，同日 code 37/code 0；访客搜索被跳登录页，详情示例 ID 404+_security_check；薪资可能为空，聊天跳登录页
@@ -24,3 +24,5 @@
 - rmfyalk-reference.md — 人民法院案例库：首页 5661 篇可读；猜测端点 502 未接入匿名检索
 - wenshu-reference.md — 裁判文书网：首页可读（总量约 1.7 亿）；检索前端加密未接入
 - tax-preference-reference.md — 减免税代码目录：n810346 栏目页 xlsx 直链，定级以目录文件为准
+- env-setup-reference.md — 本机环境配置：Edge 扩展通道已连通；PLAYWRIGHT_BROWSERS_PATH=D:\PlaywrightBrowsers；python 命令修复（PATH 置顶真实解释器）
+- csrc-fund-xbrl-reference.md — 证监会基金 XBRL：老 advanced_search_xbrl.do 仍可用（aoData 分页取 uploadInfoId），instance_html_view.do 302 到结构化 XBRL HTML；微信文章方法 2026-12-09 复核全 valid

@@ -2,11 +2,17 @@
 // Post-Flight 强制终检与清理（一命令完成，替代临时探针）
 // 用法：node postflight-tabs-cleanup.mjs --ext-id=<扩展ID> [--session=taxsop] [--channel=msedge]
 //       [--also-prefix=<url前缀>]…（额外待删页签的 URL 前缀，可多次）
+//       [--executable-path=<浏览器exe路径>]（可选；不传则自动从注册表 App Paths / 候选路径探测）
+// executablePath 兜底：attach --extension 打开连接页时若 channel 不在标准位置（如 Edge 装在 x86
+//       目录），playwright-cli 的 registry.findExecutable 会找不到而报 "executable not found"。
+//       本脚本在 attach 前解析真实 exe（显式参数 > 注册表 > 候选路径），仅当环境尚无
+//       PLAYWRIGHT_MCP_EXECUTABLE_PATH 时注入该 env（官方兜底方式，零临时文件），使 x86 装机的
+//       终检也能跑通；探测失败则保持原样，不改变既有行为。
 // 行为：attach --no-tab-group → 扩展管理页上下文全枚举 → 删 junk（灰组空白页/未分组空白页/
 //       非本会话遗留扩展管理页/--also-prefix 命中页）→ 复枚举 → detach --close-tabs
 //       终态输出 { groups, junkLeft, removed, removeError, userTabs }；exit 0 当且仅当
 //       groups=0 且 junkLeft=0 且无 removeError。用户页绝不删除；失败停手报告，禁止重试轰炸。
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,10 +25,48 @@ const channel = args.channel || 'msedge';
 const alsoPrefixes = argv.filter((a) => a.startsWith('--also-prefix=')).map((a) => a.split('=').slice(1).join('='));
 if (!extId) { console.error('usage: --ext-id=<扩展ID>（由 detect/扩展安装路径给出，不写死）'); process.exit(2); }
 
+// 解析浏览器可执行文件：显式参数 > 注册表 App Paths > 候选路径。仅 Windows 自动探测；
+// 任何异常均吞掉并返回 null（保持原行为，绝不因兜底逻辑让终检失败）。
+function resolveBrowserExe() {
+  if (args['executable-path']) {
+    const p = String(args['executable-path']);
+    return fs.existsSync(p) ? p : null;
+  }
+  if (process.platform !== 'win32') return null;
+  const exe = channel === 'chrome' ? 'chrome.exe' : 'msedge.exe';
+  try {
+    // 注册表 App Paths 是 Windows 上浏览器的权威安装位置（Edge 常装在 x86 目录）。
+    const keys = [
+      `HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\${exe}`,
+      `HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\App Paths\\${exe}`,
+      `HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\${exe}`,
+    ];
+    for (const k of keys) {
+      const r = spawnSync('reg.exe', ['query', k, '/ve'], { encoding: 'utf8', windowsHide: true });
+      const m = (r.stdout || '').match(/REG_SZ\s+(.+?\.exe)/i);
+      if (m) { const p = m[1].trim(); if (fs.existsSync(p)) return p; }
+    }
+  } catch {}
+  // 候选路径兜底（注册表不可用时）。
+  const pf = process.env.ProgramFiles || 'C:\\Program Files';
+  const pf86 = process.env['ProgramFiles(x86)'] || 'C:\\Program Files (x86)';
+  const dirs = channel === 'chrome'
+    ? [`${pf}\\Google\\Chrome\\Application\\chrome.exe`, `${pf86}\\Google\\Chrome\\Application\\chrome.exe`]
+    : [`${pf}\\Microsoft\\Edge\\Application\\msedge.exe`, `${pf86}\\Microsoft\\Edge\\Application\\msedge.exe`];
+  for (const p of dirs) { try { if (fs.existsSync(p)) return p; } catch {} }
+  return null;
+}
+const detectedExe = resolveBrowserExe();
+// 仅当环境未预设该 env 且探测到 exe 时注入，不覆盖用户的显式配置。
+const exeEnv = (detectedExe && !process.env.PLAYWRIGHT_MCP_EXECUTABLE_PATH)
+  ? { PLAYWRIGHT_MCP_EXECUTABLE_PATH: detectedExe } : null;
+if (exeEnv) console.error('EXE_FALLBACK ' + detectedExe);
+
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-postflight-'));
-function sh(cmdline, timeoutMs = 120000) {
+function sh(cmdline, timeoutMs = 120000, extraEnv = null) {
   return new Promise((res) => {
-    const p = spawn('cmd.exe', ['/d', '/s', '/c', cmdline], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    const childEnv = extraEnv ? { ...process.env, ...extraEnv } : undefined;
+    const p = spawn('cmd.exe', ['/d', '/s', '/c', cmdline], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, env: childEnv });
     let out = '', err = '';
     const t = setTimeout(() => { try { p.kill(); } catch {} res({ code: 'TIMEOUT', out, err }); }, timeoutMs);
     p.stdout.on('data', (d) => out += d);
@@ -65,7 +109,7 @@ fs.writeFileSync(f, `async page => {
 }
 `, 'utf8');
 
-const a = await sh(`playwright-cli -s=${session} attach --extension=${channel} --no-tab-group`);
+const a = await sh(`playwright-cli -s=${session} attach --extension=${channel} --no-tab-group`, 120000, exeEnv);
 if (String(a.code) !== '0') { console.error('ATTACH_FAILED', (a.out || '') + (a.err || '')); process.exit(1); }
 const n = await sh(`playwright-cli -s=${session} tab-new ${mgmt}`);
 if (String(n.code) !== '0') console.error('TABNEW_FAILED', (n.out || '') + (n.err || ''));

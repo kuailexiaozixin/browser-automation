@@ -1,12 +1,12 @@
 ---
 name: 东方财富 A 股列表与财务报表取数
-summary: 东财两个公开接口访客可用：push2 股票列表（total 5566，f12/f14 真值）与 datacenter 财务报表（三 reportName 均 success）；datacenter-web 跨子域 CORS 须 goto 直读
-tags: [东方财富, eastmoney, A股, 财务报表, 接口, JSONP, CORS]
+summary: 东财四路访客可用：push2 股票列表（total 5566）、datacenter 财务报表（三 reportName success）、行业研报 industry.jshtml（SSR 50 行/页→详情→PDF 直链可下）；datacenter-web 跨子域 CORS 须 goto 直读
+tags: [东方财富, eastmoney, A股, 财务报表, 行业研报, PDF, 接口, JSONP, CORS]
 kind: reference
 noteTypes: [reference]
 ---
 
-来源：公众号文章《金融大数据分析：1.1 财务数据爬取》（requests 全流程爬 A 股财务数据）；2026-12-06 七件套实测核验。
+来源：公众号文章《金融大数据分析：1.1 财务数据爬取》（requests 全流程爬 A 股财务数据）+《揭秘！金融从业者福利！5万+行业研究报告数据爬取方案》（Selenium 爬行业研报，mp.weixin.qq.com/s/1m86_PgGav4JS3U_RCJvSA）；2026-12-06 七件套首建，2026-12-09 扩展通道复核并完善行业研报路径。
 
 ## 站点事实
 
@@ -20,15 +20,26 @@ noteTypes: [reference]
   - **SECUCODE 格式**（文章规则实测合理）：6 位补零后 6 开头加 `.SH`、否则 `.SZ`。
 - **文章瑕疵**：`report_types` 把「主要财务指标」与「利润表」都映射到 `RPT_DMSK_FN_INCOME`——两者至少其一为误映射，复用时勿按文章字典照抄。
 
+**行业研报取数（第二篇微信文章，2026-12-09 扩展通道实测 valid）**
+- 列表页：`https://data.eastmoney.com/report/industry.jshtml`（标题「行业研报」，SSR 直出 `#industry_table`，访客可用）。文章里的「XX财富网」即东方财富。另注 `hyyb.html` 同构。
+- 列表结构：`#industry_table table tbody tr` 每页 **50 行**（文章 XPath 全 valid，各 count=50）：`td[2]/a`=行业名（如「电网设备」，href 指 boardlist）、`td[5]/a`=报告名+详情链接（`/report/zw_industry.jshtml?infocode=AP…`，这是要进的下一层）、`td[8]/a`=机构（`/report/orgpublish.jshtml?orgcode=…`）、`td[10]`=日期。
+- 分页：`#gotopageindex`（跳转输入）+ `#industry_table_pager div form input`（2 个）+「下一页」a=1；pager 文本形如「1 2 3 4 5 … **713** 下一页 跳转到」。文章写 1041 页/5 万+ 是 2025-03 时点值，**以当前 pager 为准**（2026-12-09 实测 713 页）。
+- 详情页：`/report/zw_industry.jshtml?infocode=<AP编号>`，SSR 直出 h1=报告标题；PDF 链接选择器 `div > span.to-link > a.pdf-link`（count=1，比宽松 `a.pdf-link`=2 更稳），文本「查看PDF原文」，href=`https://pdf.dfcfw.com/pdf/H3_<infocode>_1.pdf?<ts>.pdf`。
+- **修正文章断言**：文章称「PDF 下载不下来、被反爬封禁，只能存链接用迅雷下载」——实测 `page.request.get` 该直链 → 200、`application/pdf`、**926720 字节、`%PDF` 头**，带普通浏览器 UA 即可直下，此断言**已失效**；复用时可直接下载（低频）。
+
 ## 界面定位
 
 | 元素 | 语义定位 | CSS | XPath | 作用域/count | 回退 |
 |---|---|---|---|---|---|
-| —（两接口均直达优先） | — | — | — | — | `goto` 端点直读正文 |
+| —（三路均直达/SSR 优先） | — | — | — | — | `goto` 端点直读正文 |
+| 研报列表行 | 行业/报告名/机构/日期 | `#industry_table table tbody tr`（50） | XPath `//*[@id="industry_table"]/table/tbody/tr/td[2 or 5 or 8]/a`、`td[10]` | 列表页，各 count=50 | SSR 直读，无需 Selenium |
+| 研报详情链接 | 报告名锚点 | `#industry_table td:nth-child(5) a`（href `/report/zw_industry.jshtml?infocode=…`） | 同上 td[5]/a | 列表页，count=50 | 取 href 进详情页 |
+| PDF 原文链接 | 文本「查看PDF原文」 | `div > span.to-link > a.pdf-link`（count=1） | 无 | 详情页，count=1 | 宽松 `a.pdf-link`=2，取精确选择器 |
+| 翻页跳转 | 页码输入+提交 | `#gotopageindex`、`#industry_table_pager div form input`（2） | `//a[contains(text(),"下一页")]` | 列表页 | 接口直读分页更稳 |
 
 ## 会话与凭据
 
-- 登录探针：两接口访客态可用（本轮 200/success 全过），无需登录；`ut` token 为公开形态值，非凭据。
+- 登录探针：三路（股票列表 / 财务报表 / 行业研报）访客态均可用，无需登录；`ut` token 为公开形态值，非凭据。文章第二篇带了一长串 Cookie（qgqp_b_id/HAList/st_* 等），实测**不需要**——匿名 `page.request` 即可取列表、详情与 PDF。
 - 获取方式：**列表接口**任意东财页上下文 fetch（跨子域 push2 实测未被 CORS 拦）或 goto 直读；**报表接口必须 `goto` 端点直读**——`datacenter-web.eastmoney.com` 与 `data.eastmoney.com` 跨子域，页面内 fetch 报 `Failed to fetch`（CORS，实测）。
 - cookie 名录：本轮未列举（unknown，无必要）。
 
@@ -36,6 +47,7 @@ noteTypes: [reference]
 
 - 列表：fetch/goto `clist/get` pz=5 试读 → 断言 `data.total` 与 `diff[]` → 按 total 翻页（`pn` 递增），低频（≥0.5s 间隔）。
 - 报表：`goto` `data/v1/get?reportName=…&filter=(SECUCODE="…")` → 断言 `success:true` 与 `result.data[]` → 按 `REPORT_DATE` 倒序取最新。
+- 研报：goto `industry.jshtml` → 断言 `#industry_table tbody tr`=50 → 每行取 `td[2]/td[5]/td[8]/td[10]`（行业/报告名+href/机构/日期）→ 取 `td[5]/a[href]` 拼详情 URL → goto 详情页 → 取 `div > span.to-link > a.pdf-link` 的 href 为 PDF 直链 →（可选）带浏览器 UA 低频直下 PDF → 翻页用 `#gotopageindex` 提交或「下一页」，以 pager 总页（当前 713）终止。全程 SSR 直读，**无需 Selenium/ChromeDriver**（文章用 Selenium 是其选型，非站点要求）。
 - 失败分诊：页面内 fetch `Failed to fetch` → 跨子域 CORS，改 `goto` 直读（雪球同型先例）；`success:false` → 查 reportName 拼写与 SECUCODE 格式；JSONP 文本 → 剥壳再 parse。
 
 ## 七件套取证
@@ -48,3 +60,10 @@ noteTypes: [reference]
 - 文章主张核验：两接口 URL/参数/报表名/SECUCODE 格式/翻页终止条件全部 valid（实测真值）；「主要财务指标」映射瑕疵已记。
 - 限频阈值 unknown（文章称 0.5-0.8s 间隔可稳定，未压测）；并发抓全 A 股属批量任务，遵守低频纪律不在本案例复现。
 - 结论：valid（两接口访客态读取）。
+
+## 复核记录 2026-12-09（完善·行业研报路径）
+
+- 第二篇微信文章核验：列表页 `industry.jshtml` SSR 直出、文章四 XPath 各 count=50 且列语义吻合、50 行/页、详情链接 `zw_industry.jshtml?infocode=AP…`、`div > span.to-link > a.pdf-link` 选择器有效——全部 valid。
+- **两处修正**：① 分页数文章 1041→实测 713（时点值，以 pager 为准）；② PDF「下载被封、只能存链接」断言失效——匿名 `page.request` 带浏览器 UA 直下 200/application/pdf/926720 字节。
+- 取证工具：playwright-cli 扩展通道（msedge，token 注入 + PLAYWRIGHT_MCP_EXECUTABLE_PATH 兜底），`goto` + `page.evaluate` + `page.request`，未用 cdp。
+- 结论：valid（三路访客态读取 + PDF 直下）。
