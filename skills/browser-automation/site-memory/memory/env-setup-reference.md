@@ -2,8 +2,8 @@
 name: 本机浏览器自动化环境配置（Edge 扩展通道）
 summary: Edge 扩展通道已实测连通（2026-12-08）；python 命令修复方式、PLAYWRIGHT_BROWSERS_PATH 落点与扩展会话用法，供后续会话直接复用
 tags: [Edge, playwright-cli, extension, PLAYWRIGHT_BROWSERS_PATH, python, PATH]
-kind: reference
-noteTypes: [reference]
+kind: context
+noteTypes: [context]
 ---
 
 来源：本机配置与连通性实测，2026-12-08。

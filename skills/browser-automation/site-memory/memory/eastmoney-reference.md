@@ -67,3 +67,10 @@ noteTypes: [reference]
 - **两处修正**：① 分页数文章 1041→实测 713（时点值，以 pager 为准）；② PDF「下载被封、只能存链接」断言失效——匿名 `page.request` 带浏览器 UA 直下 200/application/pdf/926720 字节。
 - 取证工具：playwright-cli 扩展通道（msedge，token 注入 + PLAYWRIGHT_MCP_EXECUTABLE_PATH 兜底），`goto` + `page.evaluate` + `page.request`，未用 cdp。
 - 结论：valid（三路访客态读取 + PDF 直下）。
+
+## 复核记录 2026-12-10 22:53（金融爬虫仓库复核）
+
+- 环境：playwright-cli 0.1.25，扩展通道 msedge（session=finverify，config 指向 Edge exe），route=extension，未用 cdp。
+- 股票列表 `82.push2.eastmoney.com/api/qt/clist/get`（同参数）本轮 `goto` 直读：`rc:0`、`data.total=5567`（较 2026-12-09 的 5566 微增，属新股上市正常波动）、`data.diff[]` 5 条真值（688203 海正生材等）。
+- 财务报表 `datacenter-web.eastmoney.com/api/data/v1/get`（RPT_DMSK_FN_INCOME / filter SECUCODE=600160.SH / pageSize=2）本轮 `goto` 直读：`result.pages:56`、`result.data[]` 含 SECUCODE/SECURITY_CODE/SECURITY_NAME_ABBR=巨化股份/REPORT_DATE 等，与记录字段一致。
+- 结论：valid（列表 + 报表两路仍可用，总数随上市微增属预期）；行业研报/PDF 路本轮未重测，沿用 2026-12-09 valid。

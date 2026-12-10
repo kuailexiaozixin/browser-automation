@@ -26,3 +26,9 @@
 - tax-preference-reference.md — 减免税代码目录：n810346 栏目页 xlsx 直链，定级以目录文件为准
 - env-setup-reference.md — 本机环境配置：Edge 扩展通道已连通；PLAYWRIGHT_BROWSERS_PATH=D:\PlaywrightBrowsers；python 命令修复（PATH 置顶真实解释器）
 - csrc-fund-xbrl-reference.md — 证监会基金 XBRL：老 advanced_search_xbrl.do 仍可用（aoData 分页取 uploadInfoId），instance_html_view.do 302 到结构化 XBRL HTML；微信文章方法 2026-12-09 复核全 valid
+- cls-reference.md — 财联社：电报 /api/cache 访客可读（errno0/roll_data 20 条），sign 非必需；上游 /api/sw POST 路并存
+- wallstreetcn-reference.md — 华尔街见闻：API 主域漂移 api-one.wallstreetcn.com→api-one-wscn.awtmt.com；information-flow/lives/hot 访客可用 code=20000
+- sina-reference.md — 新浪财经：滚动新闻 feed.mix/api/roll/get 可读（result.data 10 条）；行情 hq.sinajs.cn 为 JSONP 注入不可复测，改用 qt.gtimg.cn
+- jisilu-reference.md — 集思录：可转债接口改版 /data/cbnew/cb_list/ 失效，新 GET /webapi/cb/list/ 访客可读（bond_id/price/premium_rt）
+- cninfo-reference.md — 巨潮资讯：/new/hisAnnouncement/query 表单POST访客可读（totalAnnouncement 239082、announcements[] 含PDF直链），与上游脚本一致
+- sse-reference.md — 上交所：query.sse.com.cn 裸goto"系统繁忙"+页面fetch跨域失败，JSONP型访客态未接入；改走巨潮/东财

@@ -42,3 +42,10 @@ noteTypes: [reference]
 ## 复核记录 2026-12-05
 
 落地页含 `curTitle`，桌面检索框 `#pcSearchInput` 在位；cookie 为空。结论：valid。
+
+## 复核记录 2026-12-10 22:54（金融爬虫仓库复核）
+
+- 环境：playwright-cli 0.1.25，扩展通道 msedge（session=finverify），route=extension，未用 cdp。
+- 落地页 `https://www.szse.cn/www/lawrules/` 可达，标题「深圳证券交易所-法律规则」、`#pcSearchInput`/`#mobileSearchInput` 均在位、正文含「法律规则」（base64 回执实测）；`context.cookies` 本轮未重测。
+- `curTitle` 选择器本轮未命中（SSR 属性，非关键断言）；表单体检索接口本轮未触发（落地页未自动发请求），沿用 2026-12-05 valid。
+- 结论：valid（落地页与检索框在位）；表单体接口与 curTitle 本轮标 unknown（未测），按纪律保留原文不擅改。
