@@ -32,3 +32,7 @@
 - jisilu-reference.md — 集思录：可转债接口改版 /data/cbnew/cb_list/ 失效，新 GET /webapi/cb/list/ 访客可读（bond_id/price/premium_rt）
 - cninfo-reference.md — 巨潮资讯：/new/hisAnnouncement/query 表单POST访客可读（totalAnnouncement 239082、announcements[] 含PDF直链），与上游脚本一致
 - sse-reference.md — 上交所：query.sse.com.cn 裸goto"系统繁忙"+页面fetch跨域失败，JSONP型访客态未接入；改走巨潮/东财
+- fund-eastmoney-reference.md — 天天基金：详情页SSR直出净值+内嵌Data_netWorthTrend(6063条)；lsjz跨域/api被拦，优先SSR
+- chinamoney-reference.md — 中国货币网LPR：最新bk-lpr.json(1Y3.00/5Y3.50)，历史LprHis须带startDate/endDate(仓库无日期返空)
+- chinabond-reference.md — 中债国债：inityc POST返回位置型数组[期限映射,seriesData点阵505点]，1Y1.12/10Y1.5245
+- bse-reference.md — 北交所：官网nqxxCnzq.do JSONP首载可用(xx前缀字段)重复被拦；东财降级fs改m:0+t:81(旧fs rc102失效)
