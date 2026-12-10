@@ -12,7 +12,7 @@ noteTypes: [context]
 
 - <b>Playwright 浏览器落点</b>：用户级环境变量 <code>PLAYWRIGHT_BROWSERS_PATH=D:\PlaywrightBrowsers</code> 已持久化，目录已建；后续 <code>playwright install</code> 自动落此目录（本次按要求未执行安装，目录为空）。
 - <b>python 命令修复</b>：真实解释器在 <code>D:\Python\cpython-3.13.18-windows-x86_64-none</code>（Python 3.13.18）。已把该目录与其 <code>Scripts</code> 子目录置于用户 PATH 最前，并补 <code>python.exe</code> 同源 <code>python3.exe</code> 副本；<code>python</code>/<code>python3</code> 不再被 Microsoft Store 占位符遮蔽。已打开的终端/进程需重启或重新登录才感知新 PATH。
-- <b>七件套</b>：Python playwright 1.65.3、<code>@playwright/cli@0.1.25</code>、<code>@playwright/mcp@0.0.86</code>、<code>@playwright/test@1.65.2</code>、<code>chrome-devtools-mcp@1.15.0</code> 均已全局安装并复检 <code>installed=true</code>；Playwright Agents 就绪；subskills 镜像 current、无漂移。
+- <b>七件套</b>：Python playwright 1.65.3、<code>@playwright/cli@0.1.25</code>、<code>@playwright/mcp@0.0.86</code>、<code>@playwright/test@1.65.2</code>、<code>chrome-devtools-mcp@1.16.0</code> 均已全局安装并复检 <code>installed=true</code>；Playwright Agents 就绪；subskills 镜像 current、无漂移。
 - <b>Extension</b>：已装于 Edge Default 配置（扩展 ID <code>mmlmfjhmonkocbjadbfplnigmagldckm</code>），token 已配置为用户级环境变量 <code>PLAYWRIGHT_MCP_EXTENSION_TOKEN</code>（43 字符，原文不入库）。
 
 ## 连接与收尾（实测口径）

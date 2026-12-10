@@ -1,6 +1,6 @@
 ---
 name: 雪球行情与社区读取
-summary: 雪球行情、搜索、热帖、热股端点可在浏览器会话中读取；401 或 400016 表示会话不足
+summary: 雪球端点路径可用但访客态不稳定——预热后行情/搜索/热帖/热股普遍 400016；需在本人登录会话取数，401/400016 表示会话不足
 tags: [雪球, playwright-cli, playwright-mcp, fetch, Cookie, 登录态]
 kind: reference
 noteTypes: [reference]
@@ -11,7 +11,7 @@ noteTypes: [reference]
 ## 站点事实
 
 - 首页 `https://www.xueqiu.com/` 可达，标题“雪球 - 聪明的投资者都在这里”，页面有登录入口。
-- 行情端点 `https://stock.xueqiu.com/v5/stock/quote.json?symbol=SH600519&extend=detail` 本轮返回 200 与行情数据。
+- 行情端点 `https://stock.xueqiu.com/v5/stock/quote.json?symbol=SH600519&extend=detail`：访客波动窗口曾返回 200（2026-12-04），但 2026-12-06 复核预热后普遍 `400/400016`（会话不足）——按登录态门槛处理，勿当作稳定公开端点，详见复核记录。
 - 搜索端点 `https://xueqiu.com/stock/search.json?code=茅台&size=5` 直连会跳到带 token 的 `www.xueqiu.com/query/v1/search/stock.json`，返回 `stocks` 列表；不要把 token 写入记忆。
 - 热帖端点 `https://xueqiu.com/v4/statuses/public_timeline_by_category.json?since_id=-1&max_id=-1&count=5&category=-1` 返回 `list`，其中每条的 `data` 是 JSON 字符串，需要二次解析。
 - 热股端点 `https://stock.xueqiu.com/v5/stock/hot_stock/list.json?size=5&type=10` 返回 `data.items`。

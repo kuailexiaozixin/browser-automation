@@ -1,6 +1,6 @@
 ---
 name: 东方财富 A 股列表与财务报表取数
-summary: 东财四路访客可用：push2 股票列表（total 5566）、datacenter 财务报表（三 reportName success）、行业研报 industry.jshtml（SSR 50 行/页→详情→PDF 直链可下）；datacenter-web 跨子域 CORS 须 goto 直读
+summary: 东财四路访客可用：push2 股票列表（total 5567）、datacenter 财务报表（三 reportName success）、行业研报 industry.jshtml（SSR 50 行/页→详情→PDF 直链可下）、getNewsByColumns 宏观政策新闻；datacenter-web 跨子域 CORS 须 goto 直读
 tags: [东方财富, eastmoney, A股, 财务报表, 行业研报, PDF, 接口, JSONP, CORS]
 kind: reference
 noteTypes: [reference]
@@ -13,7 +13,7 @@ noteTypes: [reference]
 - 数据中心首页 `https://data.eastmoney.com/` 访客可达（标题「数据中心 _ 东方财富网」）。
 - **股票列表接口**：`https://82.push2.eastmoney.com/api/qt/clist/get`（文章写 http，实测 https 同样直读）。
   - 参数：`pn`（页码）/`pz`（页大小）/`po=1`/`np=1`/`ut=bd1d9ddb04089700cf9c27f6f7426281`（公开固定 token，只记形态）/`fltt=2`/`invt=2`/`fid=f3`/`fs=m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23`（全 A 股筛选）/`fields=f12,f14`（代码/名称）/`_=时间戳`。
-  - 实测：200、非 JSONP（fetch 直接受 JSON）、`data.total=5566`、`data.diff[]` 真值（688709 成都华微）；翻页按 total 终止（文章逻辑成立）。JSONP 形态（`jQuery…({...})`）存在但 fetch 直调不触发，剥壳逻辑备用即可。
+  - 实测（首建 2026-12-06）：200、非 JSONP（fetch 直接受 JSON）、`data.total=5566`、`data.diff[]` 真值（688709 成都华微）；翻页按 total 终止（文章逻辑成立）。2026-12-10 复核 `total` 已增至 **5567**（新股上市正常波动，见复核记录）——以实时 `total` 为准，勿写死。JSONP 形态（`jQuery…({...})`）存在但 fetch 直调不触发，剥壳逻辑备用即可。
 - **财务报表接口**：`https://datacenter-web.eastmoney.com/api/data/v1/get`。
   - 参数：`reportName`（`RPT_DMSK_FN_INCOME` 利润表 / `RPT_DMSK_FN_BALANCE` 资产负债表 / `RPT_DMSK_FN_CASHFLOW` 现金流量表，三者独立实测均 `success:true, code:0`）/`columns=ALL`/`filter=(SECUCODE="600160.SH")`/`pageNumber`/`pageSize`/`sortColumns=REPORT_DATE&sortTypes=-1`。
   - 记录键（实测前 10）：`SECUCODE, SECURITY_CODE, INDUSTRY_CODE, ORG_CODE, SECURITY_NAME_ABBR, INDUSTRY_NAME, MARKET, SECURITY_TYPE_CODE, TRADE_MARKET_CODE, DATE_TYPE_CODE`；REPORT_DATE 排序生效。

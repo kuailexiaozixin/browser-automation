@@ -1,6 +1,6 @@
 - gz-gov-reference.md — 广三农：区镇连线静态翻页（index_{i}.html）与 ul.fylist 结构全 valid，20 条/页访客直读
 - ningbo-gov-reference.md — 宁波农局：文章 dataproxy.jsp 路线已失效（https 化改版，接口 404+脚本移除）；新版数据流待重逆向
-- eastmoney-reference.md — 东方财富：push2 股票列表+datacenter 财务报表+行业研报 industry.jshtml（SSR 50 行/页→详情→PDF 直链可下）三路访客可用；datacenter-web 跨子域 CORS 须 goto 直读；文章 PDF 封禁/1041 页断言已失效
+- eastmoney-reference.md — 东方财富：push2 股票列表(total 5567)+datacenter 财务报表+行业研报 industry.jshtml(SSR 50行/页→PDF直下)+getNewsByColumns 宏观政策新闻 四路访客可用；datacenter-web 跨子域 CORS 须 goto 直读
 - leetcode-reference.md — 力扣：graphql 公开 profile 查询访客态可用（三载荷形态均 200，acTotal 实测真值）；限频未压测
 - jd-reference.md — 京东：全站（搜索/类目/详情/移动端）统一登录墙，风控为设备指纹型；无可匿名旁路；gl-item 解析待登录态重估
 - boss-zhipin-reference.md — BOSS直聘：接口状态波动，同日 code 37/code 0；访客搜索被跳登录页，详情示例 ID 404+_security_check；薪资可能为空，聊天跳登录页
@@ -11,7 +11,7 @@
 - wehotel-reference.md — 锦江 WeHotel：2026-12-04 复核通过，参数大小写与链接去重有效
 - weread-guidance.md — 微信读书：新书榜公开可读；登录检测需加正文文本兜底，阅读流程未验证
 - xiaohongshu-guidance.md — 小红书：游客态被重定向（explore/rednote 分流）；usersearch 裸调 406 签名拒绝；排序、token、用户列表待登录态复验
-- xueqiu-reference.md — 雪球：行情/搜索/热帖/热股端点复核可用；batch/hot_stock/preipo/screener 四组端点访客态 400016 需登录
+- xueqiu-reference.md — 雪球：端点路径有效但访客态不稳定——预热后行情/搜索/热帖/热股普遍 400016，须本人登录会话；401/400016=会话不足
 - chinatax-reference.md — 国家税务总局 search5：pageNum 从 0 起卡 10 行，searchResultAll.searchTotal 取数，清单走 getFileListByCodeId
 - npc-flk-reference.md — 国家法规库：POST list，total 随分页换值、分类只认叶节点、enumData 为树
 - ctaxnews-reference.md — 中国税网：Search.do 键 start/foundNum/article，数字报扫 period.xml 版面
@@ -31,7 +31,7 @@
 - sina-reference.md — 新浪财经：滚动新闻 feed.mix/api/roll/get 可读（result.data 10 条）；行情 hq.sinajs.cn 为 JSONP 注入不可复测，改用 qt.gtimg.cn
 - jisilu-reference.md — 集思录：可转债接口改版 /data/cbnew/cb_list/ 失效，新 GET /webapi/cb/list/ 访客可读（bond_id/price/premium_rt）
 - cninfo-reference.md — 巨潮资讯：/new/hisAnnouncement/query 表单POST访客可读（totalAnnouncement 239082、announcements[] 含PDF直链），与上游脚本一致
-- sse-reference.md — 上交所：真正端点族commonQuery.do/commonSoaQuery.do须script标签JSONP加载(fetch必失败)；个股查询/公告访客可读(攻克早间受阻误判)
+- sse-reference.md — 上交所：端点族commonQuery.do/commonSoaQuery.do须script标签JSONP加载(fetch必失败)；个股查询/公告访客可读
 - fund-eastmoney-reference.md — 天天基金：详情页SSR直出净值+内嵌Data_netWorthTrend(6063条)；lsjz跨域/api被拦，优先SSR
 - chinamoney-reference.md — 中国货币网LPR：最新bk-lpr.json(1Y3.00/5Y3.50)，历史LprHis须带startDate/endDate(仓库无日期返空)
 - chinabond-reference.md — 中债国债：inityc POST返回位置型数组[期限映射,seriesData点阵505点]，1Y1.12/10Y1.5245
