@@ -677,7 +677,10 @@ def do_sync_subskills() -> dict:
                         "sha256": hashlib.sha256(raw).hexdigest(),
                     })
             entry["files"] = files
-            entry["packageVersion"] = stale[src_key].get("localVersion", src.get("version"))
+            new_ver = stale[src_key].get("localVersion", src.get("version"))
+            entry["packageVersion"] = new_ver
+            # origin 必须与 packageVersion 同步重写，否则 self-check S7.2 报 origin/packageVersion 错配
+            entry["origin"] = f"npm:{pkg}@{new_ver}"
             synced_entries.append(entry["dest"])
 
         src["version"] = stale[src_key].get("localVersion", src.get("version"))

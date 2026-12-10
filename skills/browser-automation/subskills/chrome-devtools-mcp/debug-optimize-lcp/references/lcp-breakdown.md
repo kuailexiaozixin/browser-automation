@@ -1,8 +1,6 @@
 # Largest Contentful Paint (LCP) Breakdown
 
-LCP measures the time from when the user initiates loading the page until the largest image or text block is rendered within the viewport. To provide a good
-user experience, sites should strive to have an LCP of 2.5 seconds or less for at least 75% of page
-visits.
+LCP measures the time from when the user initiates loading the page until the largest image or text block is rendered within the viewport. To provide a good user experience, sites should strive to have an LCP of 2.5 seconds or less for at least 75% of page visits.
 
 ## The Four Subparts of LCP
 

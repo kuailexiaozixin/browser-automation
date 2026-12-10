@@ -13,9 +13,9 @@
     "chrome-devtools-mcp": {
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "version": "1.15.0",
+      "version": "1.16.0",
       "where": "npx-cache",
-      "origin": "npm:chrome-devtools-mcp@1.15.0"
+      "origin": "npm:chrome-devtools-mcp@1.16.0"
     },
     "cuawright-web": {
       "kind": "git-vendor",
@@ -32,8 +32,8 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.15.0",
-      "packageVersion": "1.15.0",
+      "origin": "npm:chrome-devtools-mcp@1.16.0",
+      "packageVersion": "1.16.0",
       "where": "npx-cache",
       "files": [
         {
@@ -44,7 +44,7 @@
         {
           "path": "SKILL.md",
           "bytes": 6042,
-          "sha256": "d76ec0cb5875c1a40d3268a1a53cc92ed701f151e850bdd7167e98da4bd476f0"
+          "sha256": "e6e1620e4c1d54bef04c3de1bdabb327602b62b7b3db703557865eac84b871b1"
         }
       ]
     },
@@ -54,14 +54,14 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.15.0",
-      "packageVersion": "1.15.0",
+      "origin": "npm:chrome-devtools-mcp@1.16.0",
+      "packageVersion": "1.16.0",
       "where": "npx-cache",
       "files": [
         {
           "path": "SKILL.md",
-          "bytes": 4709,
-          "sha256": "2d69c442b3ecf49838c66a89cd3efb1eff7d5fa4b3827a3e1f68ac5863b0f563"
+          "bytes": 4772,
+          "sha256": "2627b0e638315e26e8a3aab75ff9241aea389efeb96c62d72a1d166143548288"
         }
       ]
     },
@@ -71,8 +71,8 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.15.0",
-      "packageVersion": "1.15.0",
+      "origin": "npm:chrome-devtools-mcp@1.16.0",
+      "packageVersion": "1.16.0",
       "where": "npx-cache",
       "files": [
         {
@@ -88,7 +88,7 @@
         {
           "path": "references/installation.md",
           "bytes": 879,
-          "sha256": "1cb9cce662bba6d783afe0ecf8e9646bc7be088f3cea08a0af76cc78b819e9c3"
+          "sha256": "e1517c49bfd8f22117fcd2cfb2193e082d0e8d0f96d0675619c346f48a1b6e32"
         },
         {
           "path": "references/performance-and-memory.md",
@@ -97,8 +97,8 @@
         },
         {
           "path": "SKILL.md",
-          "bytes": 2780,
-          "sha256": "10a916a6fafafafd3ac923edaa0a2ccc3ec664d9e428a8bdf965efba44efe500"
+          "bytes": 2930,
+          "sha256": "91d048273d9ab5c38dfe8dadddbc3732e0048af2e6e781a99408141bfddbf32f"
         }
       ]
     },
@@ -108,14 +108,14 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.15.0",
-      "packageVersion": "1.15.0",
+      "origin": "npm:chrome-devtools-mcp@1.16.0",
+      "packageVersion": "1.16.0",
       "where": "npx-cache",
       "files": [
         {
           "path": "SKILL.md",
           "bytes": 10426,
-          "sha256": "05feb754afdf6d03ddde342869fc4e90e631d1b77faee87eaacad90c66237dea"
+          "sha256": "f0f0daa1d75def39492c7430ccd5d98e7ff54ba370f3677147dd3b93b0712e05"
         }
       ]
     },
@@ -125,8 +125,8 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.15.0",
-      "packageVersion": "1.15.0",
+      "origin": "npm:chrome-devtools-mcp@1.16.0",
+      "packageVersion": "1.16.0",
       "where": "npx-cache",
       "files": [
         {
@@ -137,7 +137,7 @@
         {
           "path": "references/lcp-breakdown.md",
           "bytes": 2525,
-          "sha256": "fe588c4e75ee90d512a01c49cd21bfefc545673cd4571c2418d9ac673f1e9791"
+          "sha256": "c63bb071fa465c41464446100f4afc069118eab9092cbec0b284dd452404a947"
         },
         {
           "path": "references/lcp-snippets.md",
@@ -162,14 +162,14 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.15.0",
-      "packageVersion": "1.15.0",
+      "origin": "npm:chrome-devtools-mcp@1.16.0",
+      "packageVersion": "1.16.0",
       "where": "npx-cache",
       "files": [
         {
           "path": "SKILL.md",
-          "bytes": 9221,
-          "sha256": "028ca805f2ffda108b3f122dfe4c8419fd5cc6496c54fd79aefd766c9511a319"
+          "bytes": 9026,
+          "sha256": "7035c1803825cd79a54328f47e229d7ccef80cc291ed9b147a73da64044e337d"
         }
       ]
     },
@@ -179,19 +179,19 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.15.0",
-      "packageVersion": "1.15.0",
+      "origin": "npm:chrome-devtools-mcp@1.16.0",
+      "packageVersion": "1.16.0",
       "where": "npx-cache",
       "files": [
         {
           "path": "references/common-leaks.md",
           "bytes": 1813,
-          "sha256": "721c6e8abb9e15041fdb5fbdd184cc21a3126500ae03f7635bf284c4850a1289"
+          "sha256": "2d41e075d8d22e69bc420a9eb4bc180eb2466669ffd0939c201723d80b2673a1"
         },
         {
           "path": "SKILL.md",
           "bytes": 4348,
-          "sha256": "0d444b1293489bb4d0c86d1c16cd44c7107ecf6451e3ea8fd92a2cfb7d1ff141"
+          "sha256": "895127ac55a3f2c4e0ca9be496e84165eee6408637c2bcc5516d69170a8de80e"
         }
       ]
     },
@@ -201,14 +201,14 @@
       "source": "chrome-devtools-mcp",
       "kind": "npm",
       "package": "chrome-devtools-mcp",
-      "origin": "npm:chrome-devtools-mcp@1.15.0",
-      "packageVersion": "1.15.0",
+      "origin": "npm:chrome-devtools-mcp@1.16.0",
+      "packageVersion": "1.16.0",
       "where": "npx-cache",
       "files": [
         {
           "path": "SKILL.md",
           "bytes": 6876,
-          "sha256": "9cea7537c3211158563a7f3329e009eb46e8beacc90d4c9366bbfca15ed47ff0"
+          "sha256": "80357d865f9604c12403b9754c1a513d4ee8afcfda84423c7a0e62a246c472f7"
         }
       ]
     },
@@ -322,5 +322,5 @@
       ]
     }
   ],
-  "syncedAt": "2026-12-03T08:42:01.818108Z"
+  "syncedAt": "2026-12-10T13:41:26.524387Z"
 }
