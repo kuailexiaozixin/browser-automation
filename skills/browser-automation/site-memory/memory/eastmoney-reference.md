@@ -68,6 +68,16 @@ noteTypes: [reference]
 - 取证工具：playwright-cli 扩展通道（msedge，token 注入 + PLAYWRIGHT_MCP_EXECUTABLE_PATH 兜底），`goto` + `page.evaluate` + `page.request`，未用 cdp。
 - 结论：valid（三路访客态读取 + PDF 直下）。
 
+## 复核记录 2026-12-10 23:32（资讯端点族——上游 news/regulatory/research_report scraper）
+
+- 环境：playwright-cli 0.1.25，扩展通道 msedge（session=finm3），route=extension，未用 cdp。基于上游 news_scraper.py/regulatory_scraper.py/research_report_scraper.py 里的资讯端点族实测。
+- **可用**：宏观/政策新闻 `GET np-listapi.eastmoney.com/comm/web/getNewsByColumns?client=web&biz=web_news_col&column=345&order=1&needInteractData=0&page_index=1&page_size=5&req_trace=<ts>` → 200、`code:"1"`/`message:success`、`data:{page_index,list,totle_hits,page_size}`（注意字段名拼写 `totle_hits`）、`list[]` 5 条含 summary/title/showTime/mediaName/url/uniqueUrl/code。column=345=宏观政策，页面正文可见对应新闻（如中央经济工作会议）。`fetch`/`goto` 均可用。
+- **失效（3 个，勿照抄上游脚本）**：
+  - `GET np-listapi.eastmoney.com/comm/web/getGeneralNews`（category=category_stock/category_news 均试）→ **404 Whitelabel Error Page**，端点整体失效。
+  - `GET search-api.eastmoney.com/search/jsonp`（keyword/type=cmsArticle）→ 页面内 fetch `Failed to fetch`、裸 goto **403 Forbidden（IIS）**，不可用于自动化取数。
+  - `GET datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_BROKER_NEWS` → **`success:false, code:9501 "报表配置不存在,RPT_BROKER_NEWS"`**，报表名已失效（同族 RPT_DMSK_FN_* 仍可用，见上）。
+- 结论：valid（getNewsByColumns 宏观政策新闻）；三端点失效已记墓碑（有 404/403/9501 原文），上游脚本对应函数复用前应改端点。此前 push2 股票列表 total 5567、财务报表 pages56 已于 2026-12-10 22:53 复核 valid。
+
 ## 复核记录 2026-12-10 22:53（金融爬虫仓库复核）
 
 - 环境：playwright-cli 0.1.25，扩展通道 msedge（session=finverify，config 指向 Edge exe），route=extension，未用 cdp。
