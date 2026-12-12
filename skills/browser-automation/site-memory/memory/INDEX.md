@@ -37,3 +37,4 @@
 - chinabond-reference.md — 中债国债：inityc POST返回位置型数组[期限映射,seriesData点阵505点]，1Y1.12/10Y1.5245
 - bse-reference.md — 北交所：官网nqxxCnzq.do JSONP首载可用(xx前缀字段)重复被拦；东财降级fs改m:0+t:81(旧fs rc102失效)
 - yicai-reference.md — 第一财经：/api/ajax/getSearchResult访客可读(status1/results.numFound/docs[])，关键词单编码即可；补齐上游只登记的homepage
+- gitcode-mirror-reference.md — gitcode GitHub镜像 webfetch 超时须用扩展通道 goto；attach 报找不到Edge时用 --config 指 executablePath(x86)
