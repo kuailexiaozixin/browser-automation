@@ -2,6 +2,19 @@
 
 本域收录 Web 自动化测试的判据与做法，按八个职能子域组织。先判需求属于哪一类，再进对应子域取文档；只有 subskills 无法覆盖时才读这里。每个子域有自己的 README（文档清单 + 何时读哪篇），命令形态以工具实时帮助为准。
 
+## 场景内工作流主线（测试生命周期，按此推进）
+
+八个子域是"按职能取用"的横切视角；真正做事时按测试生命周期推进，每一步到对应子域取篇，前一步的产出是后一步的输入：
+
+1. **定策略**：测什么类型、哪些用 mock、边界在哪——[core/test-strategy.md](core/test-strategy.md)、[core/test-tags.md](core/test-tags.md)。
+2. **写测试**：定位与等待 [core/locator-and-waiting.md](core/locator-and-waiting.md)、断言 [core/assertions-and-waiting.md](core/assertions-and-waiting.md)、登录态 [core/auth-reuse.md](core/auth-reuse.md)、数据 [core/test-data.md](core/test-data.md)、架构 [core/test-suite-structure.md](core/test-suite-structure.md)；用库/框架/ Agents 写见 [runner/](runner/README.md)。
+3. **专项与运行时**：按质量维度（a11y / 视觉 / 安全 / 移动 / 多用户 / 表单i18n）取 [quality/](quality/README.md)，按页面运行时特性（WS / SW / 时钟 / 网络）取 [runtime/](runtime/README.md)，具体框架取 [frameworks/](frameworks/README.md)。
+4. **跑与诊断**：执行见 [runner/playwright-test-runner.md](runner/playwright-test-runner.md)；失败排查先复现再看证据 [evidence/debugging-and-repro.md](evidence/debugging-and-repro.md)、不稳定按成因分型 [core/flaky-triage.md](core/flaky-triage.md)。棘手 Bug / 性能回退统一转母 SKILL 第 5 步「纪律化诊断回路」，本域只提供浏览器侧证据手段。
+5. **验证门禁**：改后按 [verification/modern-web-verification.md](verification/modern-web-verification.md)、[verification/qa-signoff-loop.md](verification/qa-signoff-loop.md) 过门禁，覆盖度按 [verification/coverage-rubric.md](verification/coverage-rubric.md) 分级。
+6. **工程化与交付**：并行分片 [infrastructure/parallel-and-sharding.md](infrastructure/parallel-and-sharding.md)、报告轨迹 [infrastructure/reporting-and-trace.md](infrastructure/reporting-and-trace.md)、覆盖率 [infrastructure/test-coverage.md](infrastructure/test-coverage.md)；录制证据规范见 [evidence/recording-evidence.md](evidence/recording-evidence.md)。
+
+**跨场景协同**：需要留可复核证据的验收 / 复现 / 回归，走母 SKILL 第 5 步「确定性 E2E 取证闭环」（本域文档提供断言、门禁、报告判据）。
+
 ## 子域导航（按职能取用）
 
 | 子域 | 何时进 | 覆盖 |

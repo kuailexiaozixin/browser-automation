@@ -12,7 +12,7 @@ HAR（流量存档）的跨域总纲（规格字段、录制矩阵、识别/提�
 | `core/` | `detect` | 任何任务开始前的自动检测（技能第一项唯一入口） |
 | `extract/` | `har-diff`、`table-extract`、`crawler`、`compact-snapshot`、`resolve-snapshot`、`page-markdown`、`annotate`、`if-changed`、`react-renders`、`react-introspect`、`human-move`、`web-vitals`、`webmcp`、`screenshot-diff`、`occlusion` | 对比两次录制找参数；把行数据规范化为 CSV/JSON + coverage 元数据；零依赖轻量爬虫引擎（robots/限速/去重/BFS·DFS/边界/退避/续爬/字段提取）；快照 YAML 转稳定 `@eN` + delta 省 token + `@eN` 解析；已渲染页面转 markdown（官方通道）；截图标注（红框编号+labels.json，官方通道）；跳变单帧判定（DOM 签名非像素差，官方通道）；React 重渲染热点 + Suspense 分类（官方通道，dev 最佳）；React 组件树内省（官方通道，dev 最佳）；拟人曲线鼠标移动（贝塞尔+抖动，逐航点官方通道，`--dry-run` 先看路径）；Web Vitals 五指标页内采集（已打开页注入，官方通道）；WebMCP 工具列举/调用（真实页需 Edge WebMCP 启动参数，载荷已验、待真页）；两帧 PNG 像素差（纯标准库解码，须同尺寸同 scale）；遮挡探测（elementFromPoint 中心点判定，盖住时回遮挡物信息，补官方无遮挡信号）
  |
-| `evidence/` | `evidence-pack`、`debug-capture` | 把证据按步骤打包成报告；把调试证据链编排成一条命令 |
+| `evidence/` | `evidence-pack`、`debug-capture`、`hitl-loop.template`（模板，非 run.py 工具） | 把证据按步骤打包成报告；把调试证据链编排成一条命令；客观边界必须真人操作时的复制式人工在环模板 |
 | `scaffold/` | `pw-scaffold`、`site-note`、`site-forge`、`with-server` | 生成测试项目骨架 / 站点手册模板与骨架 / 管理被测服务器生命周期 |
 | `security/` | `approval-token` | 敏感操作的一次性审批令牌（决策四态、防重放） |
 | `audit/` | `generate-manifest`、`audit-selectors`、`check-coverage`、`analyze-failures`、`self-check` | 反向审计已有测试资产：从源码生成清单、选择器稳定性审计、覆盖度检查、失败归类与修复计划；技能自身自检门全集（结构闭包 S2.7 双向核脚本↔映射、文档闭包 S11.1-3 核孤岛篇/工具文档/subskill 提名、S3.4 Edge 定位腿、S9/S10 链接可达；门数见 `python scripts/run.py self-check` 输出，不写死在本文） |

@@ -21,3 +21,7 @@ python scripts/run.py debug-capture --session <session> --repro "<复现命令>"
 ```
 
 `--repro` 是一条 shell 命令（目标选择器建议不带引号或用双引号，避免被 shell 二次解析）；`--pack` 额外调用 `evidence-pack.py` 生成 `evidence/` 子目录。产物：`steps.json`、`console.txt`、`network.txt`、`trace-manifest.md`、`capture.json`。判据见 `references/Web自动化测试/core/flaky-triage.md` 的调试证据链流程。
+
+## hitl-loop.template.sh —— 人工在环复现模板（客观边界最后手段）
+
+不是 run.py 工具，是**复制后编辑**的 bash 模板：仅当复现必须真人手势 / 扫码 / 验证码 / 2FA / 凭据输入、自动化反馈回路确实建不出时使用。提供 `step`（显示指令等 Enter）与 `capture VAR`（读回答入变量）两个助手，末尾把捕获值打印为 `KEY=VALUE` 供 agent 解析。脚本不写真实凭据，凭据由用户在自己终端输入、不落盘。用法：`cp hitl-loop.template.sh my-loop.sh` → 编辑 `# --- edit below ---` 段 → `bash my-loop.sh`。它服务于母 SKILL 第 5 步「纪律化诊断回路」第 1 阶段的人工在环分支；能自动复现就绝不转人工。
