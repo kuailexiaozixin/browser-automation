@@ -75,13 +75,15 @@ node site-memory/scripts/verify-notes.mjs                                      #
 | `context` | 上下文信息（站点窗口期、风控形态等背景） | frontmatter `kind: context`，文件直接放根下 |
 | `reference` | 站点手册（可重验断言） | frontmatter `kind: reference`，文件直接放根下，一站一篇 |
 
-### Post-Flight 标签清理纪律（强制，写入前必做）
+### Post-Flight 标签清理工作流（强制，写入前必做）
 
-- 复跑/验证任务每完成一站即关用完页签（`tab-close`），常驻并发临时标签 ≤4；扩展会话优先 `--no-tab-group`。
-- **单会话长连**：一轮复跑只用一个固定会话名连接到底（如 `taxsop`），禁止为每站新建会话名——扩展桥每次全新连接必然新建一个 `about:blank` 页签（连接页直连转空白并认领），未带 `--no-tab-group` 时再建一个以会话名为标题的新组；断开只把组刷灰留存、不删组不关页。禁止逐个历史会话名试探 `attach`，禁止把 `attach`/`detach` 拆两轮调用。
-- 收尾在同一条命令链内 `attach` 紧接 `detach --close-tabs` 清组（会话自断时裸 `detach` 无效）；随后 `tab-list` 复核。**复核口径（2026-12-06 升级为扩展页全枚举终检）**：`tab-list` 只列本会话页签、`detach --close-tabs` 只关认领页，均覆盖不到自断会话遗留页（扩展管理页、接口直达遗留页）；终检优先一命令执行 `node scripts/cdp/postflight-tabs-cleanup.mjs --ext-id=<扩展ID>`（attach→枚举→删 junk→复枚举→detach，exit 0 = 完成）；手写探针仅兜底。灰组数与自动化遗留页签数均归 0 才算 Post-Flight 完成，数字写入当次回复，不归 0 继续清。
-- 历史孤儿灰组走扩展页程序化清理（2026-12-05 实测通过，用户禁手动操作）：同一条命令链内单会话 `attach --extension=<通道> --no-tab-group` → `tab-new` 打开扩展管理页 → `run-code` 文件在扩展页上下文枚举组/页签 → 只删 `grey` 组内 `about:blank` 页签与未分组 `about:blank`（`chrome.tabs.remove` 批量，组自动消失），当前页与用户页跳过，删后复枚举验证并把组数/页数写入回复；普通页面上下文确无 `chrome.tabs`，禁止按组标题在页面上下文删组，禁止以反复新建连接冒充清理。详见治理文件「孤儿组程序化清理与单会话长连」。
-- 本纪律与主技能/browser 生命周期治理同级；违反（攒到最后、裸 detach、每站新建会话、跳过双复核）视为未完成 Post-Flight。
+这是复跑/验证任务的收尾主流程，按 ①→⑤ 顺序走完；其中单会话长连是贯穿全程的纪律，孤儿组清理是终检不过时的回退分支。
+
+1. **过程中即清（贯穿全程）**：每完成一站即 `tab-close` 关用完页签，常驻并发临时标签 ≤4；扩展会话优先 `--no-tab-group`。**单会话长连纪律**：一轮复跑只用一个固定会话名连接到底（如 `taxsop`），禁止为每站新建会话名——扩展桥每次全新连接必然新建一个 `about:blank` 页签（连接页直连转空白并认领），未带 `--no-tab-group` 时再建一个以会话名为标题的新组；断开只把组刷灰留存、不删组不关页。禁止逐个历史会话名试探 `attach`，禁止把 `attach`/`detach` 拆两轮调用。
+2. **收尾清组**：在同一条命令链内 `attach` 紧接 `detach --close-tabs` 清组（会话自断时裸 `detach` 无效）。
+3. **扩展页全枚举终检**：`tab-list` 只列本会话页签、`detach --close-tabs` 只关认领页，均覆盖不到自断会话遗留页（扩展管理页、接口直达遗留页）；终检优先一命令执行 `node scripts/cdp/postflight-tabs-cleanup.mjs --ext-id=<扩展ID>`（attach → 枚举 → 删 junk → 复枚举 → detach，exit 0 = 完成）；手写探针仅兜底。灰组数与自动化遗留页签数均归 0 才算 Post-Flight 完成，数字写入当次回复，不归 0 继续清。
+4. **回退分支——孤儿组程序化清理**（终检仍有残留时；2026-12-05 实测通过，用户禁手动操作）：同一条命令链内单会话 `attach --extension=<通道> --no-tab-group` → `tab-new` 打开扩展管理页 → `run-code` 文件在扩展页上下文枚举组/页签 → 只删 `grey` 组内 `about:blank` 页签与未分组 `about:blank`（`chrome.tabs.remove` 批量，组自动消失），当前页与用户页跳过 → 删后复枚举验证并把组数/页数写入回复。普通页面上下文确无 `chrome.tabs`，禁止按组标题在页面上下文删组，禁止以反复新建连接冒充清理。详见治理文件「孤儿组程序化清理与单会话长连」。
+5. **完成判定**：本流程与主技能/browser 生命周期治理同级；违反（攒到最后、裸 detach、每站新建会话、跳过双复核）视为未完成 Post-Flight。
 
 ## 一、reference 类笔记必须记录的信息（信息清单）
 
