@@ -62,7 +62,14 @@ if (existsSync(indexPath)) {
       .map(l => l.replace(/^- /, '').split(/\s+—\s+/)[0].trim())
       .filter(Boolean),
   );
-  for (const f of indexed) if (!disk.has(f)) allErrors.push(`INDEX.md: 索引指向不存在的文件 ${f}`);
+  // 正向：根目录笔记须在 disk；带路径的子库指针（如 csdn/INDEX.md）用 existsSync 校验真实存在
+  for (const f of indexed) {
+    const hasSlash = f.includes('/') || f.includes('\\');
+    if (hasSlash ? !existsSync(join(memoryRoot, f)) : !disk.has(f)) {
+      allErrors.push(`INDEX.md: 索引指向不存在的文件 ${f}`);
+    }
+  }
+  // 反向：根目录笔记须全部被索引（子库笔记由各自子库 INDEX 负责）
   for (const f of disk) if (!indexed.has(f)) allErrors.push(`INDEX.md: 未索引磁盘文件 ${f}`);
 }
 
