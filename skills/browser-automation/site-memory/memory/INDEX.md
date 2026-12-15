@@ -12,7 +12,6 @@
 - weread-guidance.md — 微信读书：新书榜公开可读；登录检测需加正文文本兜底，阅读流程未验证
 - xiaohongshu-guidance.md — 小红书：游客态被重定向（explore/rednote 分流）；usersearch 裸调 406 签名拒绝；排序、token、用户列表待登录态复验
 - xueqiu-reference.md — 雪球：端点路径有效但访客态不稳定——预热后行情/搜索/热帖/热股普遍 400016，须本人登录会话；401/400016=会话不足
-- npc-flk-reference.md — 国家法规库：POST list，total 随分页换值、分类只认叶节点、enumData 为树
 - ctaxnews-reference.md — 中国税网：Search.do 键 start/foundNum/article，数字报扫 period.xml 版面
 - sogou-reference.md — 搜狗：m.sogou.com 数据岛取数、.vrwrap 失效、串行短等；岛上时间不作发布日
 - wechat-reference.md — 公众号元宝：POST next-page 顶层 cards，须 weixin_vertical + x-original-uri；直链只认 mp.weixin.qq.com
@@ -39,3 +38,4 @@
 - csdn/INDEX.md — CSDN 案例库（24 篇细节点：域名/文章结构/检索/反爬/取证），逐篇索引见该库 INDEX
 - shui5/INDEX.md — 税屋网案例库（23 篇细节点：栏目/文章/检索/WAF/合规/取证），逐篇索引见该库 INDEX
 - chinatax/INDEX.md — 国家税务总局案例库（22 篇细节点：search5检索/字段/关联文档/清单/效力/取证），逐篇索引见该库 INDEX
+- flk/INDEX.md — 国家法律法规数据库案例库（22 篇细节点：检索/计数陷阱/分类树/详情/签名下载/权威复核），逐篇索引见该库 INDEX

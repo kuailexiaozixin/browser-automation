@@ -10,7 +10,7 @@ noteTypes: [reference]
 
 ## 站点事实
 
-- **效力层级兜底**：调研明确"抓取的文本来自税务总局法规库，正式引用时仍以国家法律法规数据库（flk.npc.gov.cn）复核为准"——税总法规库是查询入口，法律/行政法规的权威文本以 flk.npc.gov.cn 为准。主库已有 `npc-flk-reference.md` 案例覆盖该库，可交叉核对。
+- **效力层级兜底**：调研明确"抓取的文本来自税务总局法规库，正式引用时仍以国家法律法规数据库（flk.npc.gov.cn）复核为准"——税总法规库是查询入口，法律/行政法规的权威文本以 flk.npc.gov.cn 为准。本库案例 `flk/` 子库覆盖该库（见 `flk/INDEX.md`），可交叉核对。
 - 涉税事项最终以官方最新文件及主管税务机关口径为准（调研站点自述）。
 - 合规边界（项目纪律）：
   - **匿名取数**：JSON API 无登录/验证码，正常低频调用即可，不伪造、不绕过（本站本就无 WAF）。
@@ -20,7 +20,7 @@ noteTypes: [reference]
 
 ## 界面定位
 
-- flk.npc.gov.cn 为国家法律法规数据库入口（见 npc-flk-reference.md）。
+- flk.npc.gov.cn 为国家法律法规数据库入口（见 `flk/INDEX.md`）。
 
 ## 会话与凭据
 
@@ -32,7 +32,7 @@ noteTypes: [reference]
 
 ## 七件套取证
 
-- 复核库取数见 npc-flk-reference.md（主库已有）。
+- 复核库取数见 `flk/INDEX.md`（flk 子库）。
 
 ## 复核记录
 
