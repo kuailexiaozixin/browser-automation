@@ -39,3 +39,4 @@
 - gitcode-mirror-reference.md — gitcode GitHub镜像 webfetch 超时须用扩展通道 goto；attach 报找不到Edge时用 --config 指 executablePath(x86)
 - csdn/INDEX.md — CSDN 案例库（24 篇细节点：域名/文章结构/检索/反爬/取证），逐篇索引见该库 INDEX
 - shui5/INDEX.md — 税屋网案例库（23 篇细节点：栏目/文章/检索/WAF/合规/取证），逐篇索引见该库 INDEX
+- chinatax/INDEX.md — 国家税务总局案例库（22 篇细节点：search5检索/字段/关联文档/清单/效力/取证），逐篇索引见该库 INDEX
