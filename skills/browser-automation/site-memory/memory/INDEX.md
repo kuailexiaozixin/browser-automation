@@ -12,7 +12,6 @@
 - weread-guidance.md — 微信读书：新书榜公开可读；登录检测需加正文文本兜底，阅读流程未验证
 - xiaohongshu-guidance.md — 小红书：游客态被重定向（explore/rednote 分流）；usersearch 裸调 406 签名拒绝；排序、token、用户列表待登录态复验
 - xueqiu-reference.md — 雪球：端点路径有效但访客态不稳定——预热后行情/搜索/热帖/热股普遍 400016，须本人登录会话；401/400016=会话不足
-- chinatax-reference.md — 国家税务总局 search5：pageNum 从 0 起卡 10 行，searchResultAll.searchTotal 取数，清单走 getFileListByCodeId
 - npc-flk-reference.md — 国家法规库：POST list，total 随分页换值、分类只认叶节点、enumData 为树
 - ctaxnews-reference.md — 中国税网：Search.do 键 start/foundNum/article，数字报扫 period.xml 版面
 - sogou-reference.md — 搜狗：m.sogou.com 数据岛取数、.vrwrap 失效、串行短等；岛上时间不作发布日

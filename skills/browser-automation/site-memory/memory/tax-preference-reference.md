@@ -21,7 +21,7 @@ noteTypes: [reference]
 | 等待条件 | 等链接区出现 | `domcontentloaded`+短等 | — | — | 重访栏目页 |
 
 ## 会话与凭据
-- 登录探针：栏目页含「减免税政策代码目录」链接即匿名可用；同域 `chinatax` cookie 名单见 `chinatax-reference.md`（含 HttpOnly `bm29000002`），本篇只记直链。
+- 登录探针：栏目页含「减免税政策代码目录」链接即匿名可用；同域 `chinatax` cookie 名单见 `chinatax/18-cookie与登录探针.md`（含 HttpOnly `bm29000002`），本篇只记直链。
 - 获取方式：页面上下文取 `href` 直链，再读 xlsx 行内字段；不以页面文本冒充目录内容。
 - 不做：不写 cookie 值；目录版本以文件内字段与更新时间为准。
 

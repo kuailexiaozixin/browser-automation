@@ -6,7 +6,7 @@ kind: reference
 noteTypes: [reference]
 ---
 
-来源：browser-automation 七件套真机实测，2026-12-15；全网调研（browse.sh fgk skill）。**这是本技能新增的关键能力——现有主库 chinatax-reference.md 未覆盖。**
+来源：browser-automation 七件套真机实测，2026-12-15；全网调研（browse.sh fgk skill）。**这是本案例库新增的关键能力——早期精炼手册未覆盖。**
 
 ## 站点事实
 

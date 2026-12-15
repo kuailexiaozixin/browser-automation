@@ -6,7 +6,7 @@ kind: reference
 noteTypes: [reference]
 ---
 
-来源：browser-automation 七件套真机实测，2026-12-15；现有主库 chinatax-reference.md；全网调研（JSESSIONID）。
+来源：browser-automation 七件套真机实测，2026-12-15；早期精炼手册；全网调研（JSESSIONID）。
 
 ## 站点事实
 
