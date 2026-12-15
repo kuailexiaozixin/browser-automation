@@ -25,7 +25,6 @@
 - wallstreetcn-reference.md — 华尔街见闻：API 主域漂移 api-one.wallstreetcn.com→api-one-wscn.awtmt.com；information-flow/lives/hot 访客可用 code=20000
 - sina-reference.md — 新浪财经：滚动新闻 feed.mix/api/roll/get 可读（result.data 10 条）；行情 hq.sinajs.cn 为 JSONP 注入不可复测，改用 qt.gtimg.cn
 - jisilu-reference.md — 集思录：可转债接口改版 /data/cbnew/cb_list/ 失效，新 GET /webapi/cb/list/ 访客可读（bond_id/price/premium_rt）
-- cninfo-reference.md — 巨潮资讯：/new/hisAnnouncement/query 表单POST访客可读（totalAnnouncement 239082、announcements[] 含PDF直链），与上游脚本一致
 - sse-reference.md — 上交所：端点族commonQuery.do/commonSoaQuery.do须script标签JSONP加载(fetch必失败)；个股查询/公告访客可读
 - fund-eastmoney-reference.md — 天天基金：详情页SSR直出净值+内嵌Data_netWorthTrend(6063条)；lsjz跨域/api被拦，优先SSR
 - chinamoney-reference.md — 中国货币网LPR：最新bk-lpr.json(1Y3.00/5Y3.50)，历史LprHis须带startDate/endDate(仓库无日期返空)
@@ -38,3 +37,4 @@
 - chinatax/INDEX.md — 国家税务总局案例库（22 篇细节点：search5检索/字段/关联文档/清单/效力/取证），逐篇索引见该库 INDEX
 - flk/INDEX.md — 国家法律法规数据库案例库（22 篇细节点：检索/计数陷阱/分类树/详情/签名下载/权威复核），逐篇索引见该库 INDEX
 - ctaxnews/INDEX.md — 中国税网案例库（22 篇细节点：Search.do检索/匹配域/分页/enpcontent正文/数字报/付费边界），逐篇索引见该库 INDEX
+- cninfo/INDEX.md — 巨潮资讯案例库（22 篇细节点：公告检索/分类代码/orgId/PDF下载/详情/股票列表），逐篇索引见该库 INDEX
