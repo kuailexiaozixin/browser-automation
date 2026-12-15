@@ -16,7 +16,6 @@
 - npc-flk-reference.md — 国家法规库：POST list，total 随分页换值、分类只认叶节点、enumData 为树
 - ctaxnews-reference.md — 中国税网：Search.do 键 start/foundNum/article，数字报扫 period.xml 版面
 - sogou-reference.md — 搜狗：m.sogou.com 数据岛取数、.vrwrap 失效、串行短等；岛上时间不作发布日
-- shui5-reference.md — 税屋：无凭据挑战页/放行态直读；站内检索与搜狗通道排序不同非备份
 - wechat-reference.md — 公众号元宝：POST next-page 顶层 cards，须 weixin_vertical + x-original-uri；直链只认 mp.weixin.qq.com
 - bbs-reference.md — 陈版主：auditdog 匿名 REST，须同域 fetch，限流 30/min、days 上限 3
 - maodocs-reference.md — MaoDocs：静态站匿名可读，须间隔单发；total 为返回数非命中总数
