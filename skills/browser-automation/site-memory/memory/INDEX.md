@@ -19,7 +19,6 @@
 - szse-reference.md — 深交所：lawrules 落地页 SSR 入口；业务规则走表单体 POST、日期 epoch 毫秒
 - rmfyalk-reference.md — 人民法院案例库：首页 5661 篇可读；猜测端点 502 未接入匿名检索
 - wenshu-reference.md — 裁判文书网：首页可读（总量约 1.7 亿）；检索前端加密未接入
-- tax-preference-reference.md — 减免税代码目录：n810346 栏目页 xlsx 直链，定级以目录文件为准
 - env-setup-reference.md — 本机环境配置：Edge 扩展通道已连通；PLAYWRIGHT_BROWSERS_PATH=D:\PlaywrightBrowsers；python 命令修复（PATH 置顶真实解释器）
 - csrc-fund-xbrl-reference.md — 证监会基金 XBRL：老 advanced_search_xbrl.do 仍可用（aoData 分页取 uploadInfoId），instance_html_view.do 302 到结构化 XBRL HTML；微信文章方法 2026-12-09 复核全 valid
 - cls-reference.md — 财联社：电报 /api/cache 访客可读（errno0/roll_data 20 条），sign 非必需；上游 /api/sw POST 路并存
