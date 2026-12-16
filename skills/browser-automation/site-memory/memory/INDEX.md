@@ -6,7 +6,6 @@
 - bilibili-reference.md — B站：公开页与搜索仍可用；登录检测与收藏控件选择器已漂移
 - ctrip-guidance.md — 携程：六参数直连本轮可读但价格为空；首页完整参数路径仍匿名可用；景区评论模块四选择器游客态 valid（2026-12-06）
 - feishu-guidance.md — 飞书：根站可达，docx 跳扫码登录；需具体文档链接与登录态复验
-- github-reference.md — GitHub：仓库页/README 可读；匿名 API 403 限流，用 playwright-cli/CDP 页面内取数
 - wehotel-reference.md — 锦江 WeHotel：2026-12-04 复核通过，参数大小写与链接去重有效
 - weread-guidance.md — 微信读书：新书榜公开可读；登录检测需加正文文本兜底，阅读流程未验证
 - xiaohongshu-guidance.md — 小红书：游客态被重定向（explore/rednote 分流）；usersearch 裸调 406 签名拒绝；排序、token、用户列表待登录态复验
@@ -36,4 +35,5 @@
 - ctaxnews/INDEX.md — 中国税网案例库（22 篇细节点：Search.do检索/匹配域/分页/enpcontent正文/数字报/付费边界），逐篇索引见该库 INDEX
 - cninfo/INDEX.md — 巨潮资讯案例库（22 篇细节点：公告检索/分类代码/orgId/PDF下载/详情/股票列表），逐篇索引见该库 INDEX
 - eastmoney/INDEX.md — 东方财富案例库（28 篇细节点：域名矩阵/行情/报表/龙虎榜/天天基金净值等），逐篇索引见该库 INDEX
-- wechat/INDEX.md — 微信生态案例库（22 篇细节点：元宝检索/搜狗iweixin/mp正文验证码/元数据/反爬），逐篇索引见该库 INDEX
+- wechat/INDEX.md — 微信生态案例库（33 篇细节点：元宝检索/isearch/搜狗iweixin/mp验证码/Read读取/历史列表/反爬），逐篇索引见该库 INDEX
+- github/INDEX.md — GitHub 案例库（22 篇细节点：认证/限流/Search五端点/REST读取/GraphQL/README/错误诊断），逐篇索引见该库 INDEX
