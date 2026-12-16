@@ -17,7 +17,7 @@ GitHub 取数分**网页**与 **API** 两条独立路径：网页（github.com�
 - gh 登录：kuailexiaozixin，scopes `gist/read:org/repo/workflow`；限流匿名 core 60/search 10，登录 core **5000**/search 30/graphql 5000点。
 - 以实测为准，易变数字不写死；完整端点行为见各篇。
 
-## 文档导航（22 篇：01-04 总览、05-12 Search、13-20 Read、21-22 合规与取证）
+## 文档导航（32 篇：01-04 总览、05-12 Search、13-20 Read、21-22 合规与取证、23-32 深挖端点族）
 
 | 篇 | 文档 | 何时读 |
 |---|---|---|

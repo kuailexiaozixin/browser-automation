@@ -30,10 +30,10 @@
 - gitcode-mirror-reference.md — gitcode GitHub镜像 webfetch 超时须用扩展通道 goto；attach 报找不到Edge时用 --config 指 executablePath(x86)
 - csdn/INDEX.md — CSDN 案例库（24 篇细节点：域名/文章结构/检索/反爬/取证），逐篇索引见该库 INDEX
 - shui5/INDEX.md — 税屋网案例库（23 篇细节点：栏目/文章/检索/WAF/合规/取证），逐篇索引见该库 INDEX
-- chinatax/INDEX.md — 国家税务总局案例库（22 篇细节点：search5检索/字段/关联文档/清单/效力/取证），逐篇索引见该库 INDEX
+- chinatax/INDEX.md — 国家税务总局案例库（25 篇细节点：search5检索/字段/关联文档/清单/效力/减免税代码目录/取证），逐篇索引见该库 INDEX
 - flk/INDEX.md — 国家法律法规数据库案例库（22 篇细节点：检索/计数陷阱/分类树/详情/签名下载/权威复核），逐篇索引见该库 INDEX
 - ctaxnews/INDEX.md — 中国税网案例库（22 篇细节点：Search.do检索/匹配域/分页/enpcontent正文/数字报/付费边界），逐篇索引见该库 INDEX
 - cninfo/INDEX.md — 巨潮资讯案例库（22 篇细节点：公告检索/分类代码/orgId/PDF下载/详情/股票列表），逐篇索引见该库 INDEX
 - eastmoney/INDEX.md — 东方财富案例库（28 篇细节点：域名矩阵/行情/报表/龙虎榜/天天基金净值等），逐篇索引见该库 INDEX
 - wechat/INDEX.md — 微信生态案例库（33 篇细节点：元宝检索/isearch/搜狗iweixin/mp验证码/Read读取/历史列表/反爬），逐篇索引见该库 INDEX
-- github/INDEX.md — GitHub 案例库（22 篇细节点：认证/限流/Search五端点/REST读取/GraphQL/README/错误诊断），逐篇索引见该库 INDEX
+- github/INDEX.md — GitHub 案例库（32 篇细节点：认证/限流/Search五端点/REST读取/GraphQL/README/深挖端点族/错误诊断），逐篇索引见该库 INDEX
