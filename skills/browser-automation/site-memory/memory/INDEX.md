@@ -12,7 +12,6 @@
 - xiaohongshu-guidance.md — 小红书：游客态被重定向（explore/rednote 分流）；usersearch 裸调 406 签名拒绝；排序、token、用户列表待登录态复验
 - xueqiu-reference.md — 雪球：端点路径有效但访客态不稳定——预热后行情/搜索/热帖/热股普遍 400016，须本人登录会话；401/400016=会话不足
 - sogou-reference.md — 搜狗：m.sogou.com 数据岛取数、.vrwrap 失效、串行短等；岛上时间不作发布日
-- wechat-reference.md — 公众号元宝：POST next-page 顶层 cards，须 weixin_vertical + x-original-uri；直链只认 mp.weixin.qq.com
 - bbs-reference.md — 陈版主：auditdog 匿名 REST，须同域 fetch，限流 30/min、days 上限 3
 - maodocs-reference.md — MaoDocs：静态站匿名可读，须间隔单发；total 为返回数非命中总数
 - szse-reference.md — 深交所：lawrules 落地页 SSR 入口；业务规则走表单体 POST、日期 epoch 毫秒
@@ -36,4 +35,5 @@
 - flk/INDEX.md — 国家法律法规数据库案例库（22 篇细节点：检索/计数陷阱/分类树/详情/签名下载/权威复核），逐篇索引见该库 INDEX
 - ctaxnews/INDEX.md — 中国税网案例库（22 篇细节点：Search.do检索/匹配域/分页/enpcontent正文/数字报/付费边界），逐篇索引见该库 INDEX
 - cninfo/INDEX.md — 巨潮资讯案例库（22 篇细节点：公告检索/分类代码/orgId/PDF下载/详情/股票列表），逐篇索引见该库 INDEX
-- eastmoney/INDEX.md — 东方财富案例库（22 篇细节点：域名矩阵/secid/行情/字段词典/K线/资金流/报表/龙虎榜/研报PDF/WAF），逐篇索引见该库 INDEX
+- eastmoney/INDEX.md — 东方财富案例库（28 篇细节点：域名矩阵/行情/报表/龙虎榜/天天基金净值等），逐篇索引见该库 INDEX
+- wechat/INDEX.md — 微信生态案例库（22 篇细节点：元宝检索/搜狗iweixin/mp正文验证码/元数据/反爬），逐篇索引见该库 INDEX
