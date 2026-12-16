@@ -13,6 +13,7 @@ noteTypes: [reference]
 - `hasMore` 布尔控制是否继续翻页，`page` 递增（body 与 query string 都传）。
 - 本轮新观察顶层字段：`uuid`/`searchUuid`（检索会话标识）、`antispiderToken`（反爬令牌）、`timings`/`cost`（耗时）、`containerName`——**不做判据，仅记录形态**，勿依赖易变字段。
 - 垂直档与综合档口径不同，勿混记（03 篇）。
+- **反爬接口族（2026-12-16 实测）**：`GET so.qq.com/newanti/uigs?uigs_t=&_t=&uuid=&snuid=` 上报设备/会话标识 → `GET so.qq.com/newanti/approve?uuid=&token=` 放行（响应 `{'ret'='OK'}`）。`/isearch` 页面（23 篇）走此族放行后才注入结果；`aimode/history`（POST）为 AI 模式历史。二者是接口取数外的反爬旁路，不做数据判据。
 
 ## 界面定位
 
@@ -32,7 +33,7 @@ run-code 循环 fetch（串行），base64 回执；不并发轰炸。
 
 ## 复核记录
 
-2026-12-16：hasMore/uuid/antispiderToken 等字段观察到；分页逻辑沿用。valid。
+2026-12-16：hasMore/uuid/antispiderToken 等字段观察到；分页逻辑沿用。同日在 /isearch 页实测 newanti/uigs + newanti/approve（ret=OK）反爬放行族，补入站点事实。valid。
 
 **Why:** antispiderToken 等是易变字段，写死会频繁失效。
 **How to apply:** 只用 hasMore 做翻页判据，其余字段仅记录不依赖。

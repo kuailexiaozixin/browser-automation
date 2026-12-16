@@ -1,6 +1,6 @@
 ---
 name: 微信生态案例库导航
-summary: 微信/公众号生态细节点案例库索引，22 篇正文按元宝检索/搜狗微信新入口/mp文章页/验证码/元数据/永久链接/反爬/合规/取证方法组织
+summary: 微信/公众号生态细节点案例库索引，23 篇正文按元宝检索/isearch页面/搜狗微信新入口/mp文章页/验证码/元数据/永久链接/反爬/合规/取证方法组织
 tags: [微信, 公众号, wechat, mp.weixin, 搜狗微信, 元宝, 案例库, 索引]
 kind: context
 noteTypes: [context]
@@ -18,7 +18,7 @@ noteTypes: [context]
 - 搜狗 `weixin.sogou.com/weixin` 空响应（http200 size0，受阻）；`www.sogou.com/iweixin` 扩展浏览器登录态 **可用**（正文11861字，真实结果，直链已是 mp.weixin 签名链接）。
 - mp 签名链接在自动化浏览器触发 `wappoc_appmsgcaptcha`（target_url 暴露原链接），正文抓不到——需真人已过验证的会话或 HTTP 客户端。
 
-## 文档导航（22 篇，按工作流取用）
+## 文档导航（23 篇，按工作流取用）
 
 | 主题 | 文档 | 何时读 |
 |---|---|---|
@@ -44,6 +44,7 @@ noteTypes: [context]
 | 去重 | [20-一稿多发与去重](20-一稿多发与去重.md) | 标题+日期+文号 |
 | 合规 | [21-robots与合规边界](21-robots与合规边界.md) | 频率/版权/登录 |
 | 取证方法 | [22-七件套取证方法](22-七件套取证方法.md) | 扩展通道/goto/base64 |
+| isearch页面 | [23-元宝isearch微信文章tab](23-元宝isearch微信文章tab.md) | 元宝微信文章聚合页/curl骨架/JS完整结果 |
 
 ## 取证口径
 
