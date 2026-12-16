@@ -25,7 +25,6 @@
 - sina-reference.md — 新浪财经：滚动新闻 feed.mix/api/roll/get 可读（result.data 10 条）；行情 hq.sinajs.cn 为 JSONP 注入不可复测，改用 qt.gtimg.cn
 - jisilu-reference.md — 集思录：可转债接口改版 /data/cbnew/cb_list/ 失效，新 GET /webapi/cb/list/ 访客可读（bond_id/price/premium_rt）
 - sse-reference.md — 上交所：端点族commonQuery.do/commonSoaQuery.do须script标签JSONP加载(fetch必失败)；个股查询/公告访客可读
-- fund-eastmoney-reference.md — 天天基金：详情页SSR直出净值+内嵌Data_netWorthTrend(6063条)；lsjz跨域/api被拦，优先SSR
 - chinamoney-reference.md — 中国货币网LPR：最新bk-lpr.json(1Y3.00/5Y3.50)，历史LprHis须带startDate/endDate(仓库无日期返空)
 - chinabond-reference.md — 中债国债：inityc POST返回位置型数组[期限映射,seriesData点阵505点]，1Y1.12/10Y1.5245
 - bse-reference.md — 北交所：官网nqxxCnzq.do JSONP首载可用(xx前缀字段)重复被拦；东财降级fs改m:0+t:81(旧fs rc102失效)
