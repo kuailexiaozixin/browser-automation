@@ -1,6 +1,5 @@
 - gz-gov-reference.md — 广三农：区镇连线静态翻页（index_{i}.html）与 ul.fylist 结构全 valid，20 条/页访客直读
 - ningbo-gov-reference.md — 宁波农局：文章 dataproxy.jsp 路线已失效（https 化改版，接口 404+脚本移除）；新版数据流待重逆向
-- eastmoney-reference.md — 东方财富：push2 股票列表(total 5567)+datacenter 财务报表+行业研报 industry.jshtml(SSR 50行/页→PDF直下)+getNewsByColumns 宏观政策新闻 四路访客可用；datacenter-web 跨子域 CORS 须 goto 直读
 - leetcode-reference.md — 力扣：graphql 公开 profile 查询访客态可用（三载荷形态均 200，acTotal 实测真值）；限频未压测
 - jd-reference.md — 京东：全站（搜索/类目/详情/移动端）统一登录墙，风控为设备指纹型；无可匿名旁路；gl-item 解析待登录态重估
 - boss-zhipin-reference.md — BOSS直聘：接口状态波动，同日 code 37/code 0；访客搜索被跳登录页，详情示例 ID 404+_security_check；薪资可能为空，聊天跳登录页
@@ -38,3 +37,4 @@
 - flk/INDEX.md — 国家法律法规数据库案例库（22 篇细节点：检索/计数陷阱/分类树/详情/签名下载/权威复核），逐篇索引见该库 INDEX
 - ctaxnews/INDEX.md — 中国税网案例库（22 篇细节点：Search.do检索/匹配域/分页/enpcontent正文/数字报/付费边界），逐篇索引见该库 INDEX
 - cninfo/INDEX.md — 巨潮资讯案例库（22 篇细节点：公告检索/分类代码/orgId/PDF下载/详情/股票列表），逐篇索引见该库 INDEX
+- eastmoney/INDEX.md — 东方财富案例库（22 篇细节点：域名矩阵/secid/行情/字段词典/K线/资金流/报表/龙虎榜/研报PDF/WAF），逐篇索引见该库 INDEX
