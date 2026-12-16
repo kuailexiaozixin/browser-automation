@@ -1,6 +1,6 @@
 ---
 name: 微信生态案例库导航
-summary: 微信/公众号生态细节点案例库索引，23 篇正文按元宝检索/isearch页面/搜狗微信新入口/mp文章页/验证码/元数据/永久链接/反爬/合规/取证方法组织
+summary: 微信/公众号生态细节点案例库索引，33 篇正文按元宝检索/isearch页面/搜狗微信新入口/mp文章页/验证码/元数据/Read读取/历史列表/互动数据/批量/反爬/合规/取证方法组织
 tags: [微信, 公众号, wechat, mp.weixin, 搜狗微信, 元宝, 案例库, 索引]
 kind: context
 noteTypes: [context]
@@ -18,7 +18,7 @@ noteTypes: [context]
 - 搜狗 `weixin.sogou.com/weixin` 空响应（http200 size0，受阻）；`www.sogou.com/iweixin` 扩展浏览器登录态 **可用**（正文11861字，真实结果，直链已是 mp.weixin 签名链接）。
 - mp 签名链接在自动化浏览器触发 `wappoc_appmsgcaptcha`（target_url 暴露原链接），正文抓不到——需真人已过验证的会话或 HTTP 客户端。
 
-## 文档导航（23 篇，按工作流取用）
+## 文档导航（33 篇，按工作流取用：01-23 以 Search 检索为主，24-33 系统覆盖 Read 读取）
 
 | 主题 | 文档 | 何时读 |
 |---|---|---|
@@ -45,6 +45,16 @@ noteTypes: [context]
 | 合规 | [21-robots与合规边界](21-robots与合规边界.md) | 频率/版权/登录 |
 | 取证方法 | [22-七件套取证方法](22-七件套取证方法.md) | 扩展通道/goto/base64 |
 | isearch页面 | [23-元宝isearch微信文章tab](23-元宝isearch微信文章tab.md) | 元宝微信文章聚合页/curl骨架/JS完整结果 |
+| Read总览 | [24-公众号Read读取总览](24-公众号Read读取总览.md) | 检索与读取两阶段/Read四层能力边界 |
+| 本地可读性 | [25-本地读取可行性与验证页](25-本地读取可行性与验证页.md) | 本地curl可读/云端机房IP被拦 |
+| 图片防盗链 | [26-图片与媒体防盗链](26-图片与媒体防盗链.md) | mmbiz图片禁带外站Referer/占位图 |
+| 正文转MD | [27-正文转Markdown](27-正文转Markdown.md) | js_content结构化/代码块合并 |
+| 懒加载 | [28-懒加载与networkidle](28-懒加载与networkidle.md) | data-src/滚动触发/networkidle |
+| 音视频 | [29-音频视频提取](29-音频视频提取.md) | mpvoice/mpvideo/dis_k签名/能力边界 |
+| 失败语义 | [30-Read失败语义](30-Read失败语义.md) | verify_required/deleted/blocked/expired |
+| 历史列表 | [31-历史文章列表profile_ext](31-历史文章列表profile-ext.md) | home/getmsg/offset/L4客户端密钥 |
+| 互动数据 | [32-互动数据getappmsgext](32-互动数据getappmsgext.md) | 阅读量/点赞/在看/赞赏/反爬301 |
+| 批量合集 | [33-批量读取与合集](33-批量读取与合集.md) | URL列表/合集appmsgalbum/避截断 |
 
 ## 取证口径
 
