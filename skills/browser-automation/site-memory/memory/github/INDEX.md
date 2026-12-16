@@ -1,6 +1,6 @@
 ---
 name: GitHub 案例库导航
-summary: GitHub 细节点案例库索引，22 篇正文按双路径(网页/API)/Search搜索族/Read读取族/限流/认证/RAW/GraphQL/DOM/合规/取证方法组织
+summary: GitHub 细节点案例库索引，32 篇正文按双路径(网页/API)/Search搜索族/Read读取族/限流/认证/RAW/GraphQL/DOM/合规/取证方法组织
 tags: [GitHub, 案例库, Search, Read, 索引]
 kind: context
 noteTypes: [context]
@@ -43,6 +43,16 @@ GitHub 取数分**网页**与 **API** 两条独立路径：网页（github.com�
 | 20 | [分支标签与提交](20-分支标签与提交.md) | 取 refs/commit 历史 |
 | 21 | [错误诊断与合规](21-错误诊断与合规.md) | 失败分诊/边界 |
 | 22 | [七件套取证方法](22-七件套取证方法.md) | 命令形态与纪律 |
+| 深挖·速率 | [23-速率查询rate-limit](23-速率查询rate-limit.md) | rate_limit 不耗额度/reset epoch |
+| 深挖·Releases | [24-Releases读取](24-Releases读取.md) | latest/by tag/assets/immutable |
+| 深挖·compare | [25-compare比较](25-compare比较.md) | ahead_by/files[]/patch 统一diff |
+| 深挖·Actions | [26-Actions读取](26-Actions读取.md) | workflows/runs/artifacts 302 |
+| 深挖·归档 | [27-归档下载与raw-CDN](27-归档下载与raw-CDN.md) | codeload/raw.githubusercontent |
+| 深挖·Gist | [28-Gist读取](28-Gist读取.md) | files对象/raw_url/truncated |
+| 深挖·Events | [29-Events活动流](29-Events活动流.md) | 延迟30s-6h/type.payload |
+| 深挖·统计 | [30-贡献者与语言统计](30-贡献者与语言统计.md) | languages字节/stats 202 |
+| 深挖·git-refs | [31-git-refs与markdown端点](31-git-refs与markdown端点.md) | 轻量tag/POST markdown text-html |
+| 深挖·诊断 | [32-深挖错误诊断与端点选择器](32-深挖错误诊断与端点选择器.md) | 端点选择器/302·410·202 |
 
 ## 取证口径
 
