@@ -239,12 +239,14 @@ python scripts/run.py detect install
 
 检测到 `outdated=true` 时，按 `guidance.update` 自动升级（`npm install -g <pkg>@<实测版本>`，版本以本机 npx 实测为准，见上表），升级后**重新运行检测**确认。防过时靠两层机制：
 
-1. **升级即刷新**：`update` 子命令升级工具后再复检，后续判断基于新版本。
+1. **升级即刷新**：`update` 子命令强制把所有 npm 工具升到 latest、**随后自动按新工具字节同步子技能**，再复检，后续判断基于新版本（详见「工具与子技能同步」节）。
 2. **正文不写死参数**：命令、参数、版本以工具实时帮助为准（`detect help` 给出逐工具的 `--help` 调用方式）；本文不复刻参数，升级后不会失效。
 
-### 子技能非最新 → 自动更新
+### 工具与子技能同步（强制更新顺序）
 
-`subskills.items[].status=stale` 或有 `drift` 时，运行 `python scripts/run.py detect sync-subskills`：从已安装 npm 包的 `skills/` 目录逐字节刷新过时子技能，不改上游字节。git-vendor 来源（钉死 commit）无法离线同步，标记为需带外更新，不自行编造；同步后复检确认状态为 `current`、无 `drift`。
+工具与子技能是配套的：subskills 逐字节来自已安装 npm 包的 `skills/`，版本必须与工具版本对齐。运行 `python scripts/run.py detect update` 会**强制把所有 npm 工具升到 latest，随后自动按新工具字节刷新子技能**——一步完成「先更新工具、再据工具更新子技能」，无需手动分两步。工具更新有失败时不串联子技能同步（避免半成品失配），待工具全部就绪后重跑。
+
+只需单独刷新子技能（未升工具）时用 `python scripts/run.py detect sync-subskills`：从已安装 npm 包的 `skills/` 目录逐字节刷新 `stale` 子技能，不改上游字节。git-vendor 来源（钉死 commit）无法离线同步，标记为需带外更新，不自行编造。两种路径后都复检确认子技能状态为 `current`、无 `drift`、self-check 全过。
 
 > 「Extension 优先，不支持时按需调用」已并入「选路原则」（route=extension 优先）与「全局纪律」的「浏览器路径纪律」层，原文如下，不另立步骤：
 

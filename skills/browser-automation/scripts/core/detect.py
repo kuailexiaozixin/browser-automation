@@ -609,6 +609,14 @@ def do_install() -> dict:
 
 
 def do_update() -> dict:
+    """强制更新工具到 latest，随后自动按新工具字节刷新子技能。
+
+    工具与子技能是配套的：subskills 逐字节来自已安装 npm 包的 skills/，
+    版本必须与工具版本对齐。只升工具不同步子技能会让二者失配
+    （probe_subskills 报 stale/needsSync）；故更新成功后串起 sync-subskills，
+    把「强制更新工具 → 根据工具更新子技能」固化为一步。git-vendor 子技能
+    仍按设计跳过（带外更新）。
+    """
     node = probe_node()
     if not node.get("npm"):
         return {"ok": False, "error": "未找到 npm，无法升级"}
@@ -619,7 +627,14 @@ def do_update() -> dict:
         r = run([node["npm"], "install", "-g", f"{spec['pkg']}@latest"], timeout=180)
         (done if r["rc"] == 0 else failed).append(
             {"name": name, "rc": r["rc"], "err": r["err"][:200]})
-    return {"ok": not failed, "updated": done, "failed": failed, "report": detect()}
+    # 工具更新成功后，按新工具字节自动同步子技能（顺序固化：工具先行、子技能随后）。
+    subskill_sync = do_sync_subskills() if not failed else {
+        "ok": False, "skipped": [],
+        "note": "工具更新存在失败，未同步子技能；待工具全部就绪后再 sync-subskills",
+    }
+    return {"ok": not failed and subskill_sync.get("ok", False),
+            "updated": done, "failed": failed,
+            "subskills": subskill_sync, "report": detect()}
 
 
 def do_sync_subskills() -> dict:
