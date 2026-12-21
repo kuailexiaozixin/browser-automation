@@ -7,16 +7,16 @@ WebView 类桌面应用（在原生窗口里嵌一个 Chromium 系 WebView 控�
 - **先让宿主显式开启远程调试端口**：嵌入式 WebView 默认**不对外暴露 CDP 端口**——这和 Electron 应用可能自带调试端点不同。要让外部工具接管，必须由宿主在创建 WebView 环境时把 `--remote-debugging-port=<端口>` 追加到浏览器启动参数；没有这一步，任何 CDP 客户端都连不上。把它当普通浏览器直接 `connectOverCDP` 一个猜出来的端口，必然失败。
 - **"F12 DevTools"不等于"暴露 CDP 端口"**：宿主自己的调试开关（如打开开发者工具界面）只是给人看的 GUI，**不等于对外部进程开放了 CDP 端口**。外部工具（Playwright / MCP / Puppeteer）要接管，必须显式开端口，两者是独立的两套机制。
 - **开端口只是第一步，还要处理 CDP 的 WebSocket 来源校验**（WebView2 特有的坑）：CDP WebSocket 握手若携带 `Origin` 头，浏览器会校验并返回 **403**（报 "Rejected an incoming WebSocket connection from the ... origin"，提示需要 `--remote-allow-origins`）。**两套互斥方案，按客户端库选其一**：
-  - **方案 A（首选）·握手不带 Origin**：非浏览器客户端本就不必发 Origin（RFC 6455），不动安全设置即可连上。实测 Node 原生 WebSocket（`new WebSocket(wsUrl)`）、browser-automation 的 cdp.mjs、Playwright 框架自动处理 Origin，均属此类——连未放行 flag 的端点成功。Python `websocket-client` 用 `create_connection(ws_url, suppress_origin=True)` 去 Origin（`origin=''` 不可靠）。详见 `governance/browser-lifecycle-discipline.md` 的去 Origin 参考写法表。
-  - **方案 B·放行来源**：若客户端固定带 Origin 且无法去掉（如 `websocket-client` 主动发 `header=['Origin: ...']`——实测即使不传 header 该库也会自动补 Origin 而 403），则在环境创建前追加 flag `--remote-allow-origins=*`（经环境变量 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 或环境选项的 `AdditionalBrowserArguments` 传入，时机必须在环境创建之前）。放行后带任何 Origin 或不带都 OK，但放宽了 CDP 访问来源、有安全权衡。pywebview-mcp 的截图通道即选此路线（它主动带 Origin）。
-  - **实测铁证**：未放行 flag 时，带 Origin 与不带 Origin 的 `websocket-client` 握手**均 403**；放行 flag 后两者均成功。判据先定客户端库是否自动补 Origin，再选 A 或 B，不要混用。
-- **能力分两层，别混为一谈**：页面上能看到的（DOM、点击、填表、截图、`Runtime.evaluate`、控制台、抓包）走 CDP / 页面注入，页面层能力基本都能用；而原生壳层（托盘、系统菜单、原生对话框、窗口最小化/最大化）CDP 够不到，需要宿主自己暴露的桥接或平台 API。如实说明边界，不要假装能操作原生层。
-- **就绪判定要多维，别只等 `load`**：桌面壳的页面"加载完成"不等于"可驱动"——实测经验是综合 DOM 完成、有内容、宿主 API 就绪、UI 静止（idle）多维判断，比单一 `load` 事件稳健；健康探针要独立于会阻塞的 API（否则 UI 线程卡在原生对话框时，探活也跟着挂）。
+  - **方案 A（首选）·握手不带 Origin**：非浏览器客户端本就不必发 Origin（RFC 6455），不动安全设置即可连上。Node 原生 WebSocket（`new WebSocket(wsUrl)`）、browser-automation 的 cdp.mjs、Playwright 框架自动处理 Origin，均属此类——可连未放行 flag 的端点。Python `websocket-client` 用 `create_connection(ws_url, suppress_origin=True)` 去 Origin（`origin=''` 不可靠）。详见 `governance/browser-lifecycle-discipline.md` 的去 Origin 参考写法表。
+  - **方案 B·放行来源**：若客户端固定带 Origin 且无法去掉（如 `websocket-client` 主动发 `header=['Origin: ...']`，该库即使不传 header 也会自动补 Origin），则在环境创建前追加 flag `--remote-allow-origins=*`（经环境变量 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 或环境选项的 `AdditionalBrowserArguments` 传入，时机必须在环境创建之前）。放行后带任何 Origin 或不带都 OK，但放宽了 CDP 访问来源、有安全权衡。pywebview-mcp 的截图通道即选此路线（它主动带 Origin）。
+  - **判据**：先定客户端库是否自动补 Origin，再选 A 或 B，不要混用。
+- **能力分两层，别混为一谈**：页面上能看到的（DOM、点击、填表、截图、`Runtime.evaluate`、控制台、抓包）走 CDP / 页面注入，页面层能力基本都能用；窗口状态可经 CDP `Browser` domain 读写（见下）；而托盘、系统原生菜单、原生对话框 CDP 够不到，需要宿主自己暴露的桥接或平台 API。如实说明边界，不要假装能操作原生层。
+- **就绪判定要多维，别只等 `load`**：桌面壳的页面"加载完成"不等于"可驱动"——综合 DOM 完成、有内容、宿主 API 就绪、UI 静止（idle）多维判断，比单一 `load` 事件稳健；健康探针要独立于会阻塞的 API（否则 UI 线程卡在原生对话框时，探活也跟着挂）。
 - **运行时事实现读，不写死**：调试端口、目标 id、页面数量、元素引用都随会话变化，必须现场从端点/快照读取。
 
-**为什么"页面层 CDP 可用、部分原生层也够得到、另有一部分够不到"**：WebView 里的页面本质是一个 Chromium 渲染进程，CDP 是 Chromium 的调试协议，所以页面层能力天然可用。**窗口状态是例外**——CDP 的 `Browser` domain 能读写窗口边界/状态（`Browser.getWindowForTarget` 拿 windowId、`Browser.getWindowBounds`/`Browser.setWindowBounds` 读写 bounds，含 `windowState: minimized/maximized/normal`）；实测在 WebView2 下 `setWindowBounds` 真能把窗口最小化并读回。但**托盘图标、系统原生菜单、原生文件/消息对话框**属于宿主原生进程，不在 Chromium 渲染树/窗口树里，CDP 没有对应 domain，只能靠宿主暴露的桥（页面注入的 JS API 调回宿主）或操作系统 API。切不可把"窗口状态可控"与"原生层全够不到"混为一谈。
+**为什么"页面层 CDP 可用、部分原生层也够得到、另有一部分够不到"**：WebView 里的页面本质是一个 Chromium 渲染进程，CDP 是 Chromium 的调试协议，所以页面层能力天然可用。**窗口状态是例外**——CDP 的 `Browser` domain 能读写窗口边界/状态（`Browser.getWindowForTarget` 拿 windowId、`Browser.getWindowBounds`/`Browser.setWindowBounds` 读写 bounds，含 `windowState: minimized/maximized/normal`），WebView2 下 `setWindowBounds` 能把窗口最小化并读回。但**托盘图标、系统原生菜单、原生文件/消息对话框**属于宿主原生进程，不在 Chromium 渲染树/窗口树里，CDP 没有对应 domain，只能靠宿主暴露的桥（页面注入的 JS API 调回宿主）或操作系统 API。切不可把"窗口状态可控"与"原生层全够不到"混为一谈。
 
-**为什么"截图走 CDP、交互走页面注入"要分开**（实测验证的架构经验）：截图必须靠底层渲染器 CDP（页面合成层截图有空洞问题，且只有 Chromium 系有 CDP 端口），而 DOM 读取/点击/填表走页面注入 JS 更稳、且跨平台（WebKit 系没有 CDP 端口也能做交互）。因此工具应把"看"（截图，CDP）与"操作"（DOM/API，注入）拆成独立通道并各自标注平台边界，而不是全压在 CDP 上。
+**为什么"截图走 CDP、交互走页面注入"要分开**：截图必须靠底层渲染器 CDP（页面合成层截图有空洞问题，且只有 Chromium 系有 CDP 端口），而 DOM 读取/点击/填表走页面注入 JS 更稳、且跨平台（WebKit 系没有 CDP 端口也能做交互）。因此工具应把"看"（截图，CDP）与"操作"（DOM/API，注入）拆成独立通道并各自标注平台边界，而不是全压在 CDP 上。
 
 ## 场景区分（先定连接通道，再谈工具形态）
 
@@ -35,9 +35,9 @@ GET http://<host>:<调试端口>/json/version   # 浏览器级信息 + webSocket
 GET http://<host>:<调试端口>/json/list      # 目标列表：type / url / title / webSocketDebuggerUrl
 ```
 
-**host 现读不写死（实测坑）**：WebView2 的 CDP HTTP 端点绑定行为因版本/配置而异——本机 WebView2 159 实测 `127.0.0.1:<端口>` 的 `/json/*` 返回 **404**，而 `localhost:<端口>`、`[::1]:<端口>` 返回 200，且 `webSocketDebuggerUrl` 给的是 `ws://localhost:<端口>/...`。不要写死 `127.0.0.1`；优先用 `localhost` 或 `ws://` 端点，`connectOverCDP('http://localhost:<端口>')` 实测可用。注意这与治理纪律里"用户浏览器用 DevToolsActivePort 现读、不依赖 http JSON 端点"并不矛盾——那是用户浏览器场景，此处是宿主显式开的 WebView 端口；两者都强调端点现读、不硬编码。
+**host 现读不写死**：WebView2 的 CDP HTTP 端点绑定行为因版本/配置而异——某些版本下 `127.0.0.1:<端口>` 的 `/json/*` 返回 **404**，`localhost:<端口>`/`[::1]:<端口>` 才返回 200，且 `webSocketDebuggerUrl` 给的是 `ws://localhost:<端口>/...`。不要写死 `127.0.0.1`；优先用 `localhost` 或 `ws://` 端点。注意这与治理纪律里"用户浏览器用 DevToolsActivePort 现读、不依赖 http JSON 端点"并不矛盾——那是用户浏览器场景，此处是宿主显式开的 WebView 端口；两者都强调端点现读、不硬编码。
 
-从靶点列表按 `type == "page"` 与目标 `url` 选中要操作的那张。多 WebView 实例/多标签场景要用"按 URL 提示选目标 + 安全回退"的逻辑——实测经验：url 提示不匹配时跳过所有 http 页、回退到最后一个非 http 候选，是"宁可选到调试页也不误选错页面"的策略，不是 bug。
+从靶点列表按 `type == "page"` 与目标 `url` 选中要操作的那张。多 WebView 实例/多标签场景要用"按 URL 提示选目标 + 安全回退"的逻辑——url 提示不匹配时跳过所有 http 页、回退到最后一个非 http 候选，是"宁可选到调试页也不误选错页面"的策略，不是 bug。
 
 ## 工具做法（how，七件套逐件）
 
@@ -116,7 +116,7 @@ chrome-devtools-mcp --browserUrl http://127.0.0.1:<调试端口>
 ## 能力边界（如实标注）
 
 - **页面层可用**：DOM 读写、点击、填表、`Runtime.evaluate`、控制台、网络抓包、截图（Chromium 系 + 端口 + 放行 flag）。
-- **窗口状态可控（实测）**：`Browser.getWindowForTarget` → `Browser.getWindowBounds`/`setWindowBounds` 可读写窗口边界与 `windowState`（minimized/maximized/normal），Chromium 系（含 WebView2）可用；WebView2 下控制的是 WebView2 顶层窗口（edgechromium 后端即应用主窗口）。
+- **窗口状态可控**：`Browser.getWindowForTarget` → `Browser.getWindowBounds`/`setWindowBounds` 可读写窗口边界与 `windowState`（minimized/maximized/normal），Chromium 系（含 WebView2）可用；WebView2 下控制的是 WebView2 顶层窗口（edgechromium 后端即应用主窗口）。
 - **原生层够不到**：托盘图标、系统原生菜单、原生文件/消息对话框——CDP 无对应 domain；需要宿主暴露的桥接或平台 API，工具本身无能为力。
 - **截图平台受限**：CDP 截图仅 Chromium 系（WebView2 / QtWebEngine）；WebKit 系无 CDP 端口，截图能力缺失，但页面注入类交互（DOM/点击）仍可做。
 - **端口与放行 flag 的时机**：`--remote-debugging-port` 必须在 WebView 环境创建前设，时机错了连接全失败；若确需 `--remote-allow-origins=*` 放行来源，也必须在环境创建前设，但它放宽了 CDP 访问来源、有安全权衡，非必要不用（首选握手不带 Origin）。
