@@ -8,11 +8,13 @@ WebView 类桌面应用（在原生窗口里嵌一个 Chromium 系 WebView 控�
 - **"F12 DevTools"不等于"暴露 CDP 端口"**：宿主自己的调试开关（如打开开发者工具界面）只是给人看的 GUI，**不等于对外部进程开放了 CDP 端口**。外部工具（Playwright / MCP / Puppeteer）要接管，必须显式开端口，两者是独立的两套机制。
 - **开端口只是第一步，还要处理 CDP 的 WebSocket 来源校验**（WebView2 特有的坑）：CDP WebSocket 握手若携带 `Origin` 头，浏览器会校验并返回 **403**（报 "Rejected an incoming WebSocket connection from the ... origin"，提示需要 `--remote-allow-origins`）。**两套互斥方案，按客户端库选其一**：
   - **方案 A（首选）·握手不带 Origin**：非浏览器客户端本就不必发 Origin（RFC 6455），不动安全设置即可连上。Node 原生 WebSocket（`new WebSocket(wsUrl)`）、browser-automation 的 cdp.mjs、Playwright 框架自动处理 Origin，均属此类——可连未放行 flag 的端点。Python `websocket-client` 用 `create_connection(ws_url, suppress_origin=True)` 去 Origin（`origin=''` 不可靠）。详见 `governance/browser-lifecycle-discipline.md` 的去 Origin 参考写法表。
-  - **方案 B·放行来源**：若客户端固定带 Origin 且无法去掉（如 `websocket-client` 主动发 `header=['Origin: ...']`，该库即使不传 header 也会自动补 Origin），则在环境创建前追加 flag `--remote-allow-origins=*`（经环境变量 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 或环境选项的 `AdditionalBrowserArguments` 传入，时机必须在环境创建之前）。放行后带任何 Origin 或不带都 OK，但放宽了 CDP 访问来源、有安全权衡。pywebview-mcp 的截图通道即选此路线（它主动带 Origin）。
+  - **方案 B·放行来源**：若客户端固定带 Origin 且无法去掉（如 `websocket-client` 主动发 `header=['Origin: ...']`，该库即使不传 header 也会自动补 Origin），则在环境创建前追加 flag `--remote-allow-origins=*`（经环境变量 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 或环境选项的 `AdditionalBrowserArguments` 传入，时机必须在环境创建之前）。放行后带任何 Origin 或不带都 OK，但放宽了 CDP 访问来源、有安全权衡。本技能 CDP 截图通道（cdp.mjs）即选此路线（它主动带 Origin）。
   - **判据**：先定客户端库是否自动补 Origin，再选 A 或 B，不要混用。
 - **能力分两层，别混为一谈**：页面上能看到的（DOM、点击、填表、截图、`Runtime.evaluate`、控制台、抓包）走 CDP / 页面注入，页面层能力基本都能用；窗口状态可经 CDP `Browser` domain 读写（见下）；而托盘、系统原生菜单、原生对话框 CDP 够不到，需要宿主自己暴露的桥接或平台 API。如实说明边界，不要假装能操作原生层。
 - **就绪判定要多维，别只等 `load`**：桌面壳的页面"加载完成"不等于"可驱动"——综合 DOM 完成、有内容、宿主 API 就绪、UI 静止（idle）多维判断，比单一 `load` 事件稳健；健康探针要独立于会阻塞的 API（否则 UI 线程卡在原生对话框时，探活也跟着挂）。
 - **运行时事实现读，不写死**：调试端口、目标 id、页面数量、元素引用都随会话变化，必须现场从端点/快照读取。
+- **驱动侧线程亲和是硬约束**：Playwright sync API 的 greenlet 绑定创建线程，同一 engine/连接跨线程调用会报 `Cannot switch to a different thread`；每线程各起一个 browser 在并发时又会资源争抢、launch 超时。长连 CDP 会话应在单一线程内复用；多请求并发进入时用「单一专用 worker 线程持有唯一 engine + 队列派发（调用方等待结果）」，让调用并发、执行串行。不要用多线程并发 attach 同一 engine。
+- **识别前端 JS 挑战页用稳定字面、不认字节数**：某类 WAF 的挑战页对不同 URL 返回同一份固定模板，判据取页面内两个稳定字面（`arg1` 与 `renderData` 同时出现），**不要拿响应字节数当判据**——模板改文案字节数就漂，而拼装页（含导航/页脚）即使字节数碰巧相同也不是挑战页。JSON 响应含这些词、或字面藏在注释里都要排除，先判 `Content-Type`/结构再判字面。
 
 **为什么"页面层 CDP 可用、部分原生层也够得到、另有一部分够不到"**：WebView 里的页面本质是一个 Chromium 渲染进程，CDP 是 Chromium 的调试协议，所以页面层能力天然可用。**窗口状态是例外**——CDP 的 `Browser` domain 能读写窗口边界/状态（`Browser.getWindowForTarget` 拿 windowId、`Browser.getWindowBounds`/`Browser.setWindowBounds` 读写 bounds，含 `windowState: minimized/maximized/normal`），WebView2 下 `setWindowBounds` 能把窗口最小化并读回。但**托盘图标、系统原生菜单、原生文件/消息对话框**属于宿主原生进程，不在 Chromium 渲染树/窗口树里，CDP 没有对应 domain，只能靠宿主暴露的桥（页面注入的 JS API 调回宿主）或操作系统 API。切不可把"窗口状态可控"与"原生层全够不到"混为一谈。
 
@@ -122,6 +124,27 @@ chrome-devtools-mcp --browserUrl http://127.0.0.1:<调试端口>
 - **端口与放行 flag 的时机**：`--remote-debugging-port` 必须在 WebView 环境创建前设，时机错了连接全失败；若确需 `--remote-allow-origins=*` 放行来源，也必须在环境创建前设，但它放宽了 CDP 访问来源、有安全权衡，非必要不用（首选握手不带 Origin）。
 - **不是所有件都适用**：Extension 形态对 WebView 一般无用（会话在宿主数据目录，不在日常浏览器 profile）。
 
+## CDP 直连补位手法（对话框应答 / 导航窗口期调用 / 右键菜单）
+
+七件套封装之外的三个 CDP 层缺口：① 七件套工具命令覆盖不到的 js 对话框应答、② 导航销毁执行上下文时的调用悬挂、③ CDP 右键不触发页面 contextmenu。直连 CDP（WebSocket / `connectOverCDP` 后用 `Runtime.evaluate` / `Input.*`）时会遇到，工具无关：
+
+**1）js 对话框（alert/confirm/prompt）须用 CDP 原生命令应答**：WebView 壳里宿主常不开 DevTools，对话框不会以 Modal state 呈现给外部命令行工具——直连 CDP 时先 `Page.enable` 收集 `Page.javascriptDialogOpening` 事件（拿到 `type`/`message`），再用 `Page.handleJavaScriptDialog` 应答：`{"accept": true|false}`；**prompt 要回填输入文本时参数名是 `promptText`**（不是 playwright 惯用的 `value`/`text`），不回填时 prompt 拿到 null。对话框四类语义、未处理会阻塞后续命令的判据与 [`../interaction/dialogs.md`](../interaction/dialogs.md) 相同，本条只补 CDP 直连路径的命令形态。
+
+**2）导航窗口期内不得 await 宿主桥调用，改"发射 + 轮询中转"**：任何会触发导航的调用（宿主 js_api 的 navigate/load 类命令）在导航落地瞬间销毁当前执行上下文——此后对这个上下文发的 `Runtime.evaluate`（含 await 中的）全部落空或悬挂。形态：
+
+```js
+// 发射：不 await，把结果写进 window 上的中转变量
+evaluate(`(function(){window.__probe_val=undefined;window.__probe_err=null;
+  try{Promise.resolve(${callExpr}).then(v=>{window.__probe_val=v}).catch(e=>{window.__probe_err=String(e)});}
+  catch(e){window.__probe_err=String(e)}return 1;})()`);
+// 轮询：反复 evaluate 同步表达式读中转变量（表达式必须同步可求值）
+evaluate(`(function(){return JSON.stringify({v:window.__probe_val===undefined?null:window.__probe_val,e:window.__probe_err})})()`);
+```
+
+**连带陷阱：等待函数轮询的表达式必须同步可求值**。把「调用返回 Promise 的桥方法」直接写进轮询表达式（如 `waitFor(api.someMethod().then(...))`）时，每轮 evaluate 得到一个 Promise 对象、`=== true` 永远不成立——表现为"目标明明完成了却一直等到超时"，是确定性假失败而非时序 flaky。含 Promise 的判定一律走上面的中转写法，轮询表达式只留同步读值。
+
+**3）CDP 右键在 WebView 里不触发页面 contextmenu，须补发合成事件**：`Input.dispatchMouseEvent`（`button:"right"`）在 WebView2 下不保证派发 DOM `contextmenu` 事件——页面自绘的右键菜单（靠 `document.addEventListener('contextmenu')` 驱动）收不到。补发形态：右键 dispatch 后，对 `document.elementFromPoint(x,y)` 补 `dispatchEvent(new MouseEvent('contextmenu', {bubbles:true, cancelable:true, clientX, clientY}))`。注意这产出的合成事件 `isTrusted=false`——对宿主自绘菜单（自家 UI，只认事件类型）足够；要过站点行为关的场景不适用（见 [`../interaction/input-authenticity.md`](../interaction/input-authenticity.md)）。
+
 ## 复现路径决策（reload vs relaunch）
 
 WebView 应用改完代码后如何重建现场，取决于改动落在哪一层：
@@ -134,6 +157,6 @@ WebView 应用改完代码后如何重建现场，取决于改动落在哪一层
 
 ## 来源标注
 
-- 判据 = 通用原理（工具无关）：嵌入式 WebView 的三层结构、远程调试端口须宿主显式开启、F12≠暴露端口、CDP WebSocket 的 Origin 校验与 403 处置（首选不带 Origin、慎放行来源）、页面层与原生层能力边界、多维就绪、分通道架构、运行时事实现读不写死、复现按改动分层选 reload/relaunch。
+- 判据 = 通用原理（工具无关）：嵌入式 WebView 的三层结构、远程调试端口须宿主显式开启、F12≠暴露端口、CDP WebSocket 的 Origin 校验与 403 处置（首选不带 Origin、慎放行来源）、页面层与原生层能力边界、多维就绪、分通道架构、运行时事实现读不写死、复现按改动分层选 reload/relaunch、js 对话框的 CDP 应答（`promptText` 参数）、导航窗口期"发射 + 中转变量 + 轮询同步读值"、CDP 右键不触发 contextmenu 须补发合成事件（`isTrusted=false` 边界见 `interaction/input-authenticity.md`）。
 - 命令 = 取自工具的命令面 / API：`connectOverCDP` / locator / screenshot 来自 Playwright，`browser_*` 来自 playwright-mcp 工具协议，`cdp list|version|eval|send` 与 `scripts/run.py` 来自本工具箱，`chrome-devtools-mcp --browserUrl/--wsEndpoint` 来自工具自身帮助；参数以实时 `--help` / schema 为准。
 - 实测结论（403 陷阱、多维就绪、分通道、目标选择、白名单注入）= 来自已验证的实践结果，此处只保留工具无关的通用结论，不标注具体来源。

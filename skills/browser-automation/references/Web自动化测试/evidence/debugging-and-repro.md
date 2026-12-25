@@ -63,6 +63,8 @@ playwright-cli -s=<session> console                   # 列出控制台消息
 
 **反馈回路与插桩的落地**：failing test 用 Test runner（`runner/playwright-test-runner.md`）；HTTP/CLI 回路用静态抓取（`浏览器自动化操作/interaction/static-content-fetch.md`）或 `page.request`；浏览器断言回路用 `run-code --filename`（回执 base64 单行）；trace 回放用 `tracing-start`/`tracing-stop`；新旧差分用 `scripts/run.py har-diff`；一次性 harness 用 `scripts/scaffold/with-server.py`；调试证据链一条命令编排用 `scripts/run.py debug-capture`（见 `scripts/evidence/README.md`）。断点/日志点证据见下方 chrome-devtools-mcp 补位。
 
+**并发多标签的驱动纪律**：playwright-cli 用 `-s=<session>` 命名会话，每个会话是独立驱动实例。要并发处理多个标签/页面时，**不要多线程共用同一 engine/连接**——驱动库同步 API 的 greenlet 绑定创建线程，跨线程调用会报 `Cannot switch to a different thread`；每线程各起一个浏览器实例又会在并发时资源争抢、launch 超时。正解是开多个命名会话（各会话独立实例），或用「单一 worker 线程持有唯一 engine + 队列派发」让调用并发、执行串行；取回执前确认每个会话的页面/目标 id 现读不写死。
+
 **人工在环（客观边界最后手段）**：复现必须真人手势 / 扫码 / 验证码 / 2FA / 凭据输入，且自动化回路确实建不出时，复制 `scripts/evidence/hitl-loop.template.sh`，按注释改步骤后由 agent 运行、用户按终端提示操作，捕获值回传继续诊断。脚本不写真实凭据，凭据由用户在自己终端输入、不落盘。这是客观边界，不是默认动作——能自动复现就绝不转人工。
 
 **补位：chrome-devtools-mcp（需要带堆栈的控制台、元素截图、日志点时）**

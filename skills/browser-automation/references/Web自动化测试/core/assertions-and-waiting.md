@@ -23,6 +23,8 @@
 
 **为什么轮询是最后手段而非默认等待**：轮询是没有信号可等时的兜底（条件不挂在任何元素/事件上，只能反复试）。它能用，但每轮询一次就多一次无效检查且无法被框架优化，与 auto-wait/信号等待不是一个量级的成本。先穷尽信号（元素、网络、事件），轮询只留给真正无信号源的外部状态。
 
+**轮询表达式必须同步可求值（自写 waitFor 的确定性陷阱）**：自己实现 `waitFor(expression)` 轮询循环时（CDP 直连/驱动宿主壳场景常见），表达式的求值结果必须是同步布尔——`Runtime.evaluate` 对含 Promise 的表达式**不加 `awaitPromise` 就返回 Promise 对象本身**，`result === true` 永远不成立。典型症状：目标已完成却一路等到超时，且每轮都"成功求值"，看似时序 flaky 实为确定性假失败。含异步判定的正确形态是"发射 + 中转变量 + 轮询同步读值"：先把 Promise 结果写进 `window.__probe_val`（一次性 evaluate，不等待），再轮询 `JSON.stringify({v:window.__probe_val,e:window.__probe_err})` 这类同步表达式；或对单次求值直接用 `awaitPromise: true` + `awaitPromise` 语义的求值调用。宿主壳场景的完整形态见 `../../浏览器自动化操作/platform/webview-desktop-app.md` 的「CDP 直连补位手法」。
+
 ## 工具做法（how）
 
 工具：Playwright Test runner（`@playwright/test`，七件套之一）。命令与参数以其 `--help` 为准，本文不复刻全部参数。
@@ -126,5 +128,5 @@ await expect(page).toHaveDataLoaded();
 
 ## 来源标注
 
-- 判据 = Web-first 自动重试优先、generic 立即执行、软断言汇总、等待具体信号而非固定睡眠——均为自动化测试通行原理，工具无关。
+- 判据 = Web-first 自动重试优先、generic 立即执行、软断言汇总、等待具体信号而非固定睡眠、轮询表达式必须同步可求值——均为自动化测试通行原理，工具无关。
 - 命令 = 取自 Playwright Test runner 断言/等待 API；具体参数以测试代码为准，不写死。

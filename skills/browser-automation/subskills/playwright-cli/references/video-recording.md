@@ -1,6 +1,6 @@
 # Video Recording
 
-Capture browser automation sessions as video for debugging, documentation, or verification. Produces WebM (VP8/VP9 codec).
+Capture browser automation sessions as video for debugging, documentation, or verification. The file extension selects the format: `.webm` records VP9 video in all browsers, `.mp4` records AV1 video in Chromium only. Without a file name, the video is `.mp4` in Chromium, and `.webm` in other browsers and in the extension mode.
 
 ## Basic Recording
 
@@ -199,10 +199,7 @@ gh pr comment 123 --body "Walkthrough of the new flow." --attach ./demo.webm
 gh issue comment 456 --body "Recording of the repro steps." --attach ./repro.webm
 ```
 
-`gh` appends unreferenced attachments to the end of the body, which is the right place for a walkthrough. Videos are limited to 10 MB on free plans and 100 MB
-on paid plans, so keep the script focused, record at a modest size such as 1280x800 and drop chapters that do not add to the story. See
-[pr-attachments.md](pr-attachments.md) for the full set of commands, including attaching test artifacts from
-CI.
+`gh` appends unreferenced attachments to the end of the body, which is the right place for a walkthrough. Videos are limited to 10 MB on free plans and 100 MB on paid plans, so keep the script focused, record at a modest size such as 1280x800 and drop chapters that do not add to the story. See [pr-attachments.md](pr-attachments.md) for the full set of commands, including attaching test artifacts from CI.
 
 ## Tracing vs Video
 
