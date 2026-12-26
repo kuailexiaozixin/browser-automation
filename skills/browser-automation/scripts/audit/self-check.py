@@ -301,6 +301,19 @@ try:
 except Exception as e:
     check("S7.2", "SOURCES.json 版本一致可解析", False, repr(e))
 
+# ---- S6 文档与资产静态契约（离线只读；由 check-contracts 工具承载）----------
+try:
+    cp = subprocess.run([sys.executable, str(HERE / "check_skill_contracts.py")],
+                        capture_output=True, text=True, timeout=30,
+                        encoding="utf-8", errors="replace")
+    for ln in (cp.stdout or "").splitlines():
+        if ln.startswith("[FAIL]"):
+            print("    " + ln)
+    check("S6.1", "SKILL 纪律与路由静态契约（check-contracts）",
+          cp.returncode == 0, "rc=%d" % cp.returncode)
+except Exception as e:
+    check("S6.1", "SKILL 纪律与路由静态契约（check-contracts）", False, repr(e))
+
 # ---- 汇总 -----------------------------------------------------------------
 bad = [r for r in results if not r[2]]
 print(f"\n=== self-check: {len(results)} checks, {len(bad)} failed ===")

@@ -51,6 +51,7 @@ TOOLS = {
     "check-coverage":    ("audit/check-coverage.py",    "python"),
     "analyze-failures":  ("audit/analyze-failures.py",  "python"),
     "self-check":        ("audit/self-check.py",        "python"),
+    "check-contracts":   ("audit/check_skill_contracts.py", "python"),
     # 本地构建/注册 Playwright Extension 的备用脚本; 无参直调默认走 -CheckOnly
     # (只读自检, 离线安全, 由 main() 注入), 需构建/注册时显式带参(如 -SkipBuild /
     # -EdgeUserDataDir ...), 需上游源码树 + 关 Edge 一次, 仅商店不可得时手工执行,

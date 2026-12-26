@@ -32,6 +32,7 @@ tags: [站点, {scene_cn}, {domain}]
 noteTypes: [reference]
 verified_at: {verified_at}
 verified: false
+status: {status}
 ---
 
 # {domain} — {scene_cn}
@@ -58,6 +59,10 @@ verified: false
 
 ## 坑
 （实测失败过的做法与原因）
+
+## 取证状态（site-memory/_schema.md）
+- `ok`：页面与正文均真实取到；`title_only`：仅拿到标题/卡片，正文未读到（只作线索，不得推导正文）；`empty_confirmed`：上游明确确认该条件下无结果（非「站内永无此内容」）。
+- 本笔记状态：`{status}`
 """
 
 
@@ -67,6 +72,8 @@ def main():
     ap.add_argument("--scene", choices=list(SCENES), default="search", help="场景，默认 search")
     ap.add_argument("--out", required=True, help="输出目录")
     ap.add_argument("--slug", default=None, help="文件名 slug，默认由域名+场景生成")
+    ap.add_argument("--status", choices=["ok", "title_only", "empty_confirmed"],
+                    default="title_only", help="取证状态（见 site-memory/_schema.md），默认 title_only")
     args = ap.parse_args()
 
     scene_cn, _ = SCENES[args.scene]
@@ -82,6 +89,7 @@ def main():
         domain=args.domain,
         scene_cn=scene_cn,
         verified_at=datetime.now(timezone.utc).replace(tzinfo=None).isoformat() + "Z",
+        status=args.status,
     )
     dest.write_text(content, encoding="utf-8")
     print(f"OK {dest}")

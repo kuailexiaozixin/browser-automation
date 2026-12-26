@@ -380,7 +380,7 @@ node site-memory/scripts/read-recalled-files.mjs --files "<note1.md,note2.md>"
 
 * **读取**：`read-recalled-files.mjs --files` 的参数取自上一步挑选结果，读回的笔记注入任务上下文。
 
-* **写入**：按笔记格式（frontmatter 含 `name`/`summary`/`tags`/`kind`，正文为要点）写入 `site-memory/memory/` 根目录，用 `kind` 分类，供后续会话复用；不再使用 `notes/` 子目录。
+* **写入**：按笔记格式（frontmatter 含 `name`/`summary`/`tags`/`kind`/`status`，正文为要点）写入 `site-memory/memory/` 根目录，用 `kind` 分类，供后续会话复用；不再使用 `notes/` 子目录。字段定义与 `status` 三态（`ok`/`title_only`/`empty_confirmed`）见 [site-memory/_schema.md](site-memory/_schema.md)——只拿到标题或正文读取失败时必须标 `title_only`，不得把标题推导成正文结论。
   记忆根由脚本的 `runtimeBase` 解析到 `site-memory/memory/`，不写死路径；完整规则见 [site-memory/SKILL.md](site-memory/SKILL.md)。
 
 
@@ -437,4 +437,4 @@ references 已详述，此处只给指针、不重复流程：有界稳定采样
 
 ### 收尾：写回记忆 + post-flight 终检
 
-任务完成后：① 按第 4 步 site-memory 的格式把本次操作记录/上下文写入 `site-memory/memory/`（frontmatter `kind` 分类，不再用 `notes/` 子目录）；② 跑 post-flight 终检 `node scripts/cdp/postflight-tabs-cleanup.mjs --ext-id=<扩展ID> [--session=<固定会话名>]` 确认 `{groups:0, junkLeft:0}` 且 exit 0。两者都完成才算任务结束。
+任务完成后：① 按第 4 步 site-memory 的格式把本次操作记录/上下文写入 `site-memory/memory/`（frontmatter `kind` 分类，不再用 `notes/` 子目录；字段与 `status` 三态见 [site-memory/_schema.md](site-memory/_schema.md)）；② 跑 post-flight 终检 `node scripts/cdp/postflight-tabs-cleanup.mjs --ext-id=<扩展ID> [--session=<固定会话名>]` 确认 `{groups:0, junkLeft:0}` 且 exit 0。两者都完成才算任务结束。
