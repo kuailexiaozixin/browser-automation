@@ -1,20 +1,28 @@
 <#
 .SYNOPSIS
-    Build the official Playwright Extension from local source and register it into
-    the daily Microsoft Edge profile via --load-extension. No Chrome Web Store needed.
+    Auto-download the official Playwright Extension source (microsoft/playwright),
+    build it with a Windows-safe bundler, and register it into the daily Microsoft
+    Edge profile via --load-extension. No Chrome Web Store needed.
 
 .DESCRIPTION
     This is the automated replacement for "install from the browser extension store".
     Steps performed:
-      1. Locate the bundled extension source at playwright-extension/.
-      2. If dist/manifest.json is missing, build it locally (npm + vite). Needs network once.
-      3. Verify the built manifest contains the "key" field (which pins the extension ID
+      1. Locate local extension source at playwright-extension/; if absent (published
+         release excludes that directory), automatically download the official
+         packages/extension tree from microsoft/playwright via GitHub REST API.
+      2. Drop in the bundled Windows-safe build.mjs (rollup + TypeScript compiler API,
+         esbuild:false) so the build works on Windows without esbuild EFTYPE.
+      3. If dist/manifest.json is missing, install build deps (npm) and run build.mjs.
+      4. Verify the built manifest contains the "key" field (which pins the extension ID
          to mmlmfjhmonkocbjadbfplnigmagldckm, identical to the store build).
-      4. If the extension is not yet registered in the daily Edge profile, launch Edge once
+      5. If the extension is not yet registered in the daily Edge profile, launch Edge once
          with --load-extension to register it persistently, then reopen Edge normally.
 
 .PARAMETER EdgeUserDataDir
     Edge user-data-dir. Defaults to %LOCALAPPDATA%\Microsoft\Edge\User Data.
+
+.PARAMETER UpstreamRef
+    GitHub ref of microsoft/playwright for auto-download. Default "main".
 
 .PARAMETER SkipBuild
     Skip the build step; require an existing dist/ folder.
@@ -25,18 +33,25 @@
 .PARAMETER NoRelaunch
     After registration, do NOT reopen Edge normally (leave it closed).
 
+.PARAMETER DownloadOnly
+    Auto-download upstream source and build dist/ if needed, then exit without
+    locating or launching Edge (useful for offline staging / CI).
+
 .PARAMETER CheckOnly
-    Read-only check: report extension source presence, Edge path, dist state and
-    registration state, then exit. No build, no launch, no process termination.
+    Read-only check: report extension source presence, auto-download readiness,
+    Edge path, dist state and registration state, then exit. No download, no build,
+    no launch, no process termination.
 
 .EXAMPLE
     .\install-playwright-extension.ps1
 #>
 param(
     [string]$EdgeUserDataDir = "",
+    [string]$UpstreamRef = "main",
     [switch]$SkipBuild,
     [int]$WaitSeconds = 30,
     [switch]$NoRelaunch,
+    [switch]$DownloadOnly,
     [switch]$CheckOnly
 )
 
@@ -75,14 +90,116 @@ if (-not (Test-Path $extSrcDir)) {
 }
 $distDir   = Join-Path $extSrcDir 'dist'
 
+# ---- Auto-download official upstream source (when local source tree is absent) ----
+$upstreamRepo = 'microsoft/playwright'
+$upstreamPrefix = 'packages/extension/'
+$buildTemplate = Join-Path $scriptDir 'playwright-extension-build.mjs'
+
+function Initialize-GitHubHttp {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    if ($env:HTTPS_PROXY) {
+        try {
+            [System.Net.WebRequest]::DefaultWebProxy = New-Object System.Net.WebProxy($env:HTTPS_PROXY, $true)
+        } catch {}
+    }
+}
+
+function Invoke-GitHubApi {
+    param([string]$Uri)
+    $headers = @{ 'User-Agent' = 'browser-automation-skill'; 'Accept' = 'application/vnd.github+json' }
+    if ($env:GITHUB_TOKEN) { $headers['Authorization'] = "Bearer $($env:GITHUB_TOKEN)" }
+    Initialize-GitHubHttp
+    for ($try = 1; $try -le 3; $try++) {
+        try {
+            return Invoke-RestMethod -Uri $Uri -Headers $headers -TimeoutSec 60
+        } catch {
+            if ($try -eq 3) { throw }
+            Write-Warn "GitHub API attempt $try failed ($($_.Exception.Message)); retrying..."
+            Start-Sleep -Seconds 2
+        }
+    }
+}
+
+function Test-ExtensionSourceTree {
+    param([string]$Dir)
+    if (-not (Test-Path $Dir)) { return $false }
+    $need = @('manifest.json', 'src\background.ts', 'src\ui\connect.html', 'src\ui\manage.html', 'icons\icon-128.png')
+    foreach ($rel in $need) {
+        if (-not (Test-Path (Join-Path $Dir $rel))) { return $false }
+    }
+    return $true
+}
+
+function Ensure-ExtensionSource {
+    param([string]$TargetDir, [string]$Ref, [string]$BuildScript)
+    if (Test-ExtensionSourceTree -Dir $TargetDir) {
+        Write-Step "Extension source already present at $TargetDir"
+        return $true
+    }
+    if (-not (Test-Path $BuildScript)) {
+        Write-Err "Windows-safe build script missing: $BuildScript"
+        return $false
+    }
+    Write-Step "Extension source absent; auto-downloading official $upstreamRepo ($upstreamPrefix) @ $Ref ..."
+    $stageDir = Join-Path ([System.IO.Path]::GetTempPath()) ("pw-ext-" + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    try {
+        New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+        $treeUri = "https://api.github.com/repos/$upstreamRepo/git/trees/$([Uri]::EscapeDataString($Ref))?recursive=1"
+        $tree = Invoke-GitHubApi -Uri $treeUri
+        $blobs = @($tree.tree | Where-Object { $_.type -eq 'blob' -and $_.path.StartsWith($upstreamPrefix) })
+        if ($blobs.Count -lt 10) {
+            Write-Err "Upstream tree returned too few files ($($blobs.Count)); refusing to continue."
+            return $false
+        }
+        foreach ($b in $blobs) {
+            $rel = $b.path.Substring($upstreamPrefix.Length)
+            $dest = Join-Path $stageDir $rel
+            $parent = Split-Path -Parent $dest
+            if ($parent -and -not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
+            $obj = Invoke-GitHubApi -Uri "https://api.github.com/repos/$upstreamRepo/git/blobs/$($b.sha)"
+            $bytes = [Convert]::FromBase64String(($obj.content -replace '\s', ''))
+            [System.IO.File]::WriteAllBytes($dest, $bytes)
+        }
+        Copy-Item -LiteralPath $BuildScript -Destination (Join-Path $stageDir 'build.mjs') -Force
+        if (-not (Test-ExtensionSourceTree -Dir $stageDir)) {
+            Write-Err "Downloaded source tree is incomplete (missing required files)."
+            return $false
+        }
+        try {
+            $m = [System.IO.File]::ReadAllText((Join-Path $stageDir 'manifest.json'), [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+            if (-not $m.key) {
+                Write-Err "Upstream manifest.json has no 'key' field; extension ID would not be pinned."
+                return $false
+            }
+        } catch {
+            Write-Err "Downloaded manifest.json could not be parsed: $_"
+            return $false
+        }
+        if (Test-Path $TargetDir) {
+            # Only replace an incomplete / previously broken tree; never overwrite a valid one.
+            Remove-Item -LiteralPath $TargetDir -Recurse -Force
+        }
+        $parentRoot = Split-Path -Parent $TargetDir
+        if ($parentRoot -and -not (Test-Path $parentRoot)) { New-Item -ItemType Directory -Path $parentRoot -Force | Out-Null }
+        Move-Item -LiteralPath $stageDir -Destination $TargetDir -Force
+        Write-Success "Auto-downloaded $($blobs.Count) upstream files into $TargetDir"
+        return $true
+    } catch {
+        Write-Err "Auto-download failed: $($_.Exception.Message)"
+        try { if (Test-Path $stageDir) { Remove-Item -LiteralPath $stageDir -Recurse -Force } } catch {}
+        return $false
+    }
+}
+
 if (-not $EdgeUserDataDir) {
     $EdgeUserDataDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\User Data'
 }
 
 # ---- Read-only check mode (no build, no launch, no termination) ----------
 if ($CheckOnly) {
-    $hasSrc = Test-Path $extSrcDir
-    Write-Step "CheckOnly: extension source at $extSrcDir exists=$hasSrc"
+    $hasSrc = Test-ExtensionSourceTree -Dir $extSrcDir
+    Write-Step "CheckOnly: extension source at $extSrcDir complete=$hasSrc"
+    Write-Step "CheckOnly: auto-download readiness=$((Test-Path $buildTemplate)) (upstream=$upstreamRepo@$UpstreamRef, build-template=$buildTemplate)"
     $distManifest = Join-Path $distDir 'manifest.json'
     Write-Step "CheckOnly: dist/manifest.json exists=$(Test-Path $distManifest)"
     if (Test-Path $distManifest) {
@@ -148,8 +265,8 @@ if ($CheckOnly) {
     exit 0
 }
 
-if (-not (Test-Path $extSrcDir)) {
-    Write-Err "Extension source not found: $extSrcDir"
+if (-not (Ensure-ExtensionSource -TargetDir $extSrcDir -Ref $UpstreamRef -BuildScript $buildTemplate)) {
+    Write-Err "Could not obtain extension source. Set GITHUB_TOKEN if GitHub API is rate-limited, or install from the Edge extension store."
     exit 1
 }
 
@@ -178,13 +295,6 @@ function Find-EdgePath {
     return $null
 }
 
-$edgePath = Find-EdgePath
-if (-not $edgePath) {
-    Write-Err "Microsoft Edge not found. Please install Edge first."
-    exit 1
-}
-Write-Success "Found Edge: $edgePath"
-
 # ---- Build the extension (unless skipped / already built) ----------------
 $distManifest = Join-Path $distDir 'manifest.json'
 if ($SkipBuild -and -not (Test-Path $distManifest)) {
@@ -211,9 +321,20 @@ if (-not (Test-Path $distManifest)) {
         # TS->JS transform that build.mjs uses (esbuild is avoided on Windows: its
         # JS API spawns a .less extension script => EFTYPE).
         Write-Step "Installing vite + typescript + react build deps into extension folder..."
-        $null = & npm install --no-save --no-audit --no-fund --noproxy '*' vite@^6 typescript@^5 react@^18 react-dom@^18 2>&1
-        if ($LASTEXITCODE -ne 0) {
-            Write-Err "npm install of build deps failed (exit $LASTEXITCODE). Check network connectivity."
+        # npm 的 stderr 警告（如 install-scripts 提示）在 PowerShell 5.1 下经 2>&1
+        # 会被 $ErrorActionPreference='Stop' 当作 NativeCommandError 中断构建；
+        # 用 cmd.exe /c 在子进程内重定向输出，只按 ExitCode 判定，日志落盘便于排障。
+        $buildLog = Join-Path ([System.IO.Path]::GetTempPath()) 'playwright-ext-build.log'
+        $buildErr = Join-Path ([System.IO.Path]::GetTempPath()) 'playwright-ext-build.err'
+        $npmArgs = @('/c', 'npm.cmd install --no-save --no-audit --no-fund --noproxy "*" vite@^6 typescript@^5 react@^18 react-dom@^18')
+        $sp = @{
+            FilePath = 'cmd.exe'; ArgumentList = $npmArgs
+            Wait = $true; NoNewWindow = $true; PassThru = $true
+            RedirectStandardOutput = $buildLog; RedirectStandardError = $buildErr
+        }
+        $npmProc = Start-Process @sp
+        if ($npmProc.ExitCode -ne 0) {
+            Write-Err "npm install of build deps failed (exit $($npmProc.ExitCode)); logs: $buildLog / $buildErr"
             exit 1
         }
         $buildScript = Join-Path $extSrcDir 'build.mjs'
@@ -222,9 +343,14 @@ if (-not (Test-Path $distManifest)) {
             exit 1
         }
         Write-Step "Running local build (build.mjs: rollup + typescript, no esbuild)..."
-        $null = & node $buildScript 2>&1
-        if ($LASTEXITCODE -ne 0) {
-            Write-Err "build.mjs failed (exit $LASTEXITCODE). See output above."
+        $sp = @{
+            FilePath = 'node'; ArgumentList = @($buildScript)
+            Wait = $true; NoNewWindow = $true; PassThru = $true
+            RedirectStandardOutput = $buildLog; RedirectStandardError = $buildErr
+        }
+        $nodeProc = Start-Process @sp
+        if ($nodeProc.ExitCode -ne 0) {
+            Write-Err "build.mjs failed (exit $($nodeProc.ExitCode)); logs: $buildLog / $buildErr"
             exit 1
         }
     } finally {
@@ -250,6 +376,19 @@ try {
 } catch {
     Write-Warn "Could not parse dist/manifest.json: $_"
 }
+
+if ($DownloadOnly) {
+    Write-Success "Source ready at $extSrcDir (DownloadOnly: Edge not touched)."
+    exit 0
+}
+
+# ---- Find Edge executable -------------------------------------------------
+$edgePath = Find-EdgePath
+if (-not $edgePath) {
+    Write-Err "Microsoft Edge not found. Please install Edge first."
+    exit 1
+}
+Write-Success "Found Edge: $edgePath"
 
 # ---- Check whether the extension is already registered --------------------
 function Test-ExtensionRegistered {

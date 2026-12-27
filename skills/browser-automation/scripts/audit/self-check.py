@@ -130,16 +130,30 @@ try:
 except Exception as e:
     check("S3.2", "install -CheckOnly 可跑", False, repr(e))
 
-# ---- S4 构建链可复现 ------------------------------------------------------
-# playwright-extension/ 是本机上游源码树（构建产物），不进发布树：
-# 无源码树时发布树克隆跑 self-check 只记 SKIP，不记 FAIL。
+# ---- S4 构建链可复现（自动下载上游源码 + Windows 安全构建模板）-------------
+# playwright-extension/ 是安装期自动下载的上游源码树，发布树不含该目录；
+# 发布树克隆通过「自动下载链」四门（S4.A1~S4.A4）保障端用户可一键构建，而非死路。
+BUILD_TEMPLATE = ROOT / "scripts" / "core" / "playwright-extension-build.mjs"
+inst_src = read_text(INSTALL)
+tpl_src = read_text(BUILD_TEMPLATE)
+check("S4.A1", "Windows 安全构建模板在位", BUILD_TEMPLATE.is_file())
+check("S4.A2", "构建模板含 esbuild 绕法 + TypeScript 编译器 API",
+      ("esbuild: false" in tpl_src or "esbuild:false" in tpl_src) and "transpileModule" in tpl_src)
+check("S4.A3", "install 脚本含上游自动下载链（GitHub trees/blobs + Ensure-ExtensionSource）",
+      all(k in inst_src for k in ("api.github.com/repos/$upstreamRepo/git/trees/",
+                                  "api.github.com/repos/$upstreamRepo/git/blobs/",
+                                  "function Ensure-ExtensionSource",
+                                  "playwright-extension-build.mjs")))
+check("S4.A4", "自动下载链不破坏 CheckOnly 只读语义",
+      "function Ensure-ExtensionSource" in inst_src
+      and "Ensure-ExtensionSource -TargetDir" not in inst_src.split("if ($CheckOnly)")[0])
+
 _HAS_SRC = BUILD.is_file()
 _HAS_BUILD = _HAS_SRC and DIST_MANIFEST.is_file()
 if _HAS_SRC and not _HAS_BUILD:
-    # 中间态陷阱（2026-12-06 补）：发布树含 build.mjs 却缺 dist/（被 playwright-extension/.gitignore 忽略）——
-    # 此时 -SkipBuild 路径不可用、端用户必须 npm 联网构建；外发应二选一：附 dist/ 或整树排除。
+    # 中间态陷阱：含 build.mjs 却缺 dist/ 时 -SkipBuild 不可用；但自动下载链已能重建源码。
     check("S4.0", "构建链中间态（有源码缺 dist）处置明确", False,
-          "build.mjs 在位但 dist/manifest.json 缺失：外发仓库应附带 dist/（-SkipBuild 直接加载）或整树排除 playwright-extension/；当前中间态会让端用户被迫 npm 联网构建")
+          "build.mjs 在位但 dist/manifest.json 缺失：可删掉源码树让 install-extension 自动重下载，或附 dist/")
 if _HAS_BUILD:
     check("S4.1", "build.mjs 在位", BUILD.is_file())
     check("S4.2", "dist/manifest.json 在位", DIST_MANIFEST.is_file())
@@ -152,7 +166,7 @@ if _HAS_BUILD:
     check("S4.4", "build.mjs 含 esbuild 绕法（esbuild:false）", "esbuild: false" in bld or "esbuild:false" in bld)
     check("S4.5", "build.mjs 走 TypeScript 编译器 API", "transpileModule" in bld)
 else:
-    print("[SKIP] S4 构建链: playwright-extension 源码树不在位（发布树克隆），跳过 build.mjs/dist 五门")
+    print("[SKIP] S4 本地构建产物: playwright-extension 源码树不在位（发布树克隆），自动下载链四门已检")
 
 # ---- S5 几何纯函数离线可验证（human-move gen_path 纯函数不碰浏览器）--------
 HUMAN_MOVE = ROOT / "scripts" / "extract" / "human-move.py"

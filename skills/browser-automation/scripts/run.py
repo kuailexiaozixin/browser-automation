@@ -52,9 +52,12 @@ TOOLS = {
     "analyze-failures":  ("audit/analyze-failures.py",  "python"),
     "self-check":        ("audit/self-check.py",        "python"),
     "check-contracts":   ("audit/check_skill_contracts.py", "python"),
-    # 本地构建/注册 Playwright Extension 的备用脚本; 无参直调默认走 -CheckOnly
-    # (只读自检, 离线安全, 由 main() 注入), 需构建/注册时显式带参(如 -SkipBuild /
-    # -EdgeUserDataDir ...), 需上游源码树 + 关 Edge 一次, 仅商店不可得时手工执行,
+    # Windows 安全构建脚本（rollup + TypeScript 编译器 API, esbuild:false）；
+    # install-extension 自动下载上游源码后把它注入 playwright-extension/build.mjs。
+    "build-extension":   ("core/playwright-extension-build.mjs", "node"),
+    # 自动下载 microsoft/playwright 官方扩展源码 + 本地构建 + 注册进 Edge 的备用脚本;
+    # 无参直调默认走 -CheckOnly (只读自检, 离线安全, 由 main() 注入),
+    # 需构建/注册时显式带参(如 -SkipBuild / -EdgeUserDataDir ...), 仅商店不可得时手工执行,
     # 不作默认路径。
     "install-extension": ("core/install-playwright-extension.ps1", "powershell"),
 
