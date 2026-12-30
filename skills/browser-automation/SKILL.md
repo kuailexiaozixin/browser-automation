@@ -438,3 +438,20 @@ references 已详述，此处只给指针、不重复流程：有界稳定采样
 ### 收尾：写回记忆 + post-flight 终检
 
 任务完成后：① 按第 4 步 site-memory 的格式把本次操作记录/上下文写入 `site-memory/memory/`（frontmatter `kind` 分类，不再用 `notes/` 子目录；字段与 `status` 三态见 [site-memory/_schema.md](site-memory/_schema.md)）；② 跑 post-flight 终检 `node scripts/cdp/postflight-tabs-cleanup.mjs --ext-id=<扩展ID> [--session=<固定会话名>]` 确认 `{groups:0, junkLeft:0}` 且 exit 0。两者都完成才算任务结束。
+
+### Playwright 程序冻结分发（把 Python 版 Playwright 自动化打包成 EXE）
+
+**适用**：把 Python 写的 Playwright 自动化脚本/工具冻结成 Windows EXE 分发给无 Python 的目标机。**判据**以 `pip show playwright` 的实际版本 + 目标机 site-packages 是否含 `playwright/_impl/__pyinstaller/` 目录为准，勿写死版本号。
+
+**三层证据法（决定是否需要 custom hook）**：
+
+1. 查 `pyinstaller-hooks-contrib/stdhooks/` 与 `playwright/_impl/__pyinstaller/` 是否存在。构建日志出现 `Processing standard module hook 'hook-playwright.sync_api.py' from .../playwright/_impl/__pyinstaller` 即已自动发现（新版 playwright 经 `[pyinstaller40] hook-dirs` entry-point 自动发现该包内 hook，`collect_data_files('playwright')` 把 `driver/node.exe` + `driver/package/*.js` 全收进 `_internal/playwright/driver/`，体积≈一个 `node.exe`，不可 `--exclude`，排掉则 launch 报 `Cannot launch Node.js executable at ...`）。
+2. **旧版 playwright（无 `__pyinstaller/` 目录、构建日志无该 hook）须挂本技能自带的 `scripts/hook-playwright.py` 作 backstop**（`collect_data_files('playwright')`，对新旧版都幂等——新版与包内 hook 重复但 TOC 去重不翻倍；旧版补上缺口）。挂法：`--additional-hooks-dir <本技能根>/scripts`（或 spec `hookspath=['<本技能根>/scripts']`）。该 hook 文件随本技能分发、自包含，不依赖其他技能。
+3. **浏览器二进制不在 pip 包里、默认也不打包**（`chromium`/`chromium_headless_shell` 等装在 `%LOCALAPPDATA%\ms-playwright\` 用户缓存）——这是**部署期**事项，**绝不能**把几百 MB 的浏览器随 EXE 一起分发（体积巨大、浏览器版本会漂移，是反范式）。frozen 态的 playwright 默认在 `driver/package/.local-browsers/` 或环境变量 `PLAYWRIGHT_BROWSERS_PATH` 指向的目录找浏览器，交付判据按目标机现状自决、优先级从高到低：① **首选复用系统浏览器零下载**——`channel='msedge'` 用系统已装的 Edge（或 `channel='chrome'`），不装、不下载、不占交付体积；② 目标机自装 `playwright install <browser>`（装进目标机自己的缓存目录，随目标机走、不随包走）；③ 复用已有缓存目录用 `PLAYWRIGHT_BROWSERS_PATH` 指过去。**仅当离线/需锁死浏览器版本的高成本例外**才考虑把浏览器缓存目录**单独**随交付物分发并设 `PLAYWRIGHT_BROWSERS_PATH`，须显式向用户说明体积代价、默认不做。`playwright install` 装的是目标机缓存里的原生程序，**不是"缺 hook"**，写进 hook 也没用——PyInstaller 静态分析根本不会碰它。
+
+**冒烟判据（区分打包缺口 vs 部署缺口）**：
+
+- 打包缺口 = 冻结 EXE 运行报 `Cannot launch Node.js executable at ...`（`_internal/playwright/driver/node.exe` 或 `package/cli.js` 缺失）→ 检查 `hook-playwright`（包内 `__pyinstaller/` 或本技能 `scripts/hook-playwright.py`）是否真跑了。
+- 部署缺口 = 冻结 EXE 运行报 `Executable doesn't exist at .../chrome-headless-shell-.../chrome-headless-shell.exe`（node driver 已启动、协议已连通，只差浏览器二进制）→ 在目标机跑 `playwright install <browser>` 或设 `PLAYWRIGHT_BROWSERS_PATH`。
+
+**体积地板**：frozen 产物的体积地板 = OpenSSL + `pythonXY.dll` + **playwright driver**（node.exe 百 MB 量级）——driver 是 playwright 的运行时本体，**不可 `--exclude`**（排掉即 `Cannot launch Node.js`）。浏览器二进制在缓存目录，不进产物、不占产物体积。不写死 MB，体积随 playwright 版本与 `driver/package` 内容变，一律以产物实测 + 冒烟为准。
